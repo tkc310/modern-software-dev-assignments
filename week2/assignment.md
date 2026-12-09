@@ -1,75 +1,75 @@
-# Week 2: Build an MCP Server for a Third-Party API
+# Week 2: サードパーティ API の MCP サーバーを作る
 
-## Assignment Overview
+## 課題の概要
 
-Build an MCP server that exposes a third-party API to your coding agent. The API work is the easy part. What is graded is **agent ergonomics**: whether a model can pick the right tool, call it correctly, and recover when it doesn't. Plus a working **OAuth** flow, because most APIs worth wrapping don't take a static key.
+サードパーティの API をコーディングエージェントから使えるようにする MCP サーバーを作ります。API まわりの実装は簡単な部分です。採点の対象は**エージェントにとっての使いやすさ**です。つまり、モデルが正しいツールを選べるか、正しく呼び出せるか、うまくいかなかったときに立て直せるか。加えて、動作する **OAuth** フローも必要です。ラップする価値のある API の多くは固定のキーを受け付けないからです。
 
-### Learning Goals
+### 学習目標
 
-- **Design** tool interfaces for a consumer that only ever sees your schemas and descriptions.
-- **Implement** OAuth token acquisition, caching, and refresh inside a long-running server.
-- **Observe** how your design choices change what the agent actually does.
+- スキーマと説明文しか見ない利用者に向けて、ツールのインターフェースを**設計**する。
+- 長時間動き続けるサーバーの中で、OAuth トークンの取得・キャッシュ・更新を**実装**する。
+- 自分の設計判断によって、エージェントの実際の振る舞いがどう変わるかを**観察**する。
 
-## Materials
+## 資料
 
-- **[FastMCP](https://github.com/jlowin/fastmcp)**: what you'll build with.
-- **[MCP specification](https://modelcontextprotocol.io/)**: tool annotations, transports, error semantics.
-- **[Reference MCP servers](https://github.com/modelcontextprotocol/servers)**: read one before writing yours.
+- **[FastMCP](https://github.com/jlowin/fastmcp)**: これを使って作ります。
+- **[MCP specification](https://modelcontextprotocol.io/)**: ツールのアノテーション、トランスポート、エラーの意味論。
+- **[Reference MCP servers](https://github.com/modelcontextprotocol/servers)**: 自分のサーバーを書く前に 1 つ読んでください。
 
-## Part I: Build the Server (25 pts)
+## Part I: サーバーを作る (25 点)
 
-Pick an API that uses **OAuth 2.0**: GitHub, Google (Gmail/Calendar/Drive), Notion, Linear, Slack, Spotify, and Strava all qualify. Pick something you actually use; you will be a better judge of what the tools should do.
+**OAuth 2.0** を使う API を選んでください。GitHub、Google(Gmail/Calendar/Drive)、Notion、Linear、Slack、Spotify、Strava はすべて条件を満たします。実際に自分が使っているものを選びましょう。ツールが何をすべきかを、より的確に判断できます。
 
-Requirements:
+要件:
 
-- **At least 3 tools**, and they must **compose**: the output of one feeds another (e.g. `search_x` returns IDs that `get_x(id)` accepts).
-- **At least one write tool** that mutates real state.
-- Code lives in `week2/`, runs over stdio, and starts from a single documented command.
+- **ツールは 3 つ以上**で、それらが**組み合わさる**こと。あるツールの出力が別のツールの入力になること(例: `search_x` が返す ID を `get_x(id)` が受け取る)。
+- 実際の状態を変更する**書き込みツールを少なくとも 1 つ**。
+- コードは `week2/` に置き、stdio で動作し、ドキュメントに記載した単一のコマンドで起動すること。
 
-## Part II: Agent Ergonomics (30 pts)
+## Part II: エージェントにとっての使いやすさ (30 点)
 
-This is the assignment. Every choice below is about the fact that the agent sees your schemas and docstrings and *nothing else*.
+これがこの課題の本題です。以下の選択はすべて、エージェントが見るのはスキーマと docstring *だけ* だという事実を前提にしています。
 
-- **Constraints in the schema, not the prose.** `sort: Literal["stars", "forks"]` beats `sort: str` plus a docstring sentence. If the schema and the docstring ever disagree, the agent gets validation failures it cannot explain.
-- **Shape your output.** Do not pass raw API JSON through. Pick the fields an agent needs. Raw payloads are token-heavy and couple your contract to someone else's API.
-- **Errors are data, not tracebacks.** Return something structured and actionable, and include enough detail for the agent to distinguish *don't retry* (bad ID) from *retry* (rate limit, network blip). A traceback ends the agent's turn; `{"error": "rate limited, retry after 42s"}` doesn't.
-- **Docstrings are the contract.** Say where an ID comes from ("the numeric ID from `list_templates`") so tools chain. Use `FastMCP(instructions=...)` for workflow guidance that spans tools.
-- **Write tools need a brake.** Use tool annotations (`readOnlyHint` on readers), and give the irreversible tool either a `dry_run` parameter or a preview-then-commit split.
+- **制約は文章ではなくスキーマに書く。** `sort: str` と docstring の一文よりも、`sort: Literal["stars", "forks"]` のほうが優れています。スキーマと docstring が食い違うと、エージェントは説明のつかないバリデーションエラーに遭遇します。
+- **出力を整形する。** API の生の JSON をそのまま渡さないこと。エージェントに必要なフィールドを選びましょう。生のペイロードはトークンを大量に消費し、自分の取り決めを他人の API に縛り付けてしまいます。
+- **エラーはトレースバックではなくデータとして返す。** 構造化された、対処可能なものを返し、エージェントが*リトライしない*(不正な ID)と*リトライする*(レート制限、一時的なネットワーク障害)を区別できるだけの情報を含めます。トレースバックはエージェントのターンを終わらせてしまいますが、`{"error": "rate limited, retry after 42s"}` ならそうはなりません。
+- **docstring が取り決めになる。** ID がどこから来るのか(「`list_templates` が返す数値 ID」)を書き、ツール同士がつながるようにします。複数のツールにまたがるワークフローの案内には `FastMCP(instructions=...)` を使います。
+- **書き込みツールにはブレーキが必要。** ツールのアノテーション(読み取り系には `readOnlyHint`)を使い、取り消せない操作をするツールには `dry_run` パラメーターか、プレビューしてから確定する 2 段階の分割を用意します。
 
-## Part III: OAuth (25 pts)
+## Part III: OAuth (25 点)
 
-A real OAuth flow, not a pasted bearer token.
+貼り付けた Bearer トークンではなく、本物の OAuth フローを実装します。
 
-- Full authorization-code exchange, with **cached** tokens and **silent refresh** on expiry.
-- **Minimal scopes.** Ask for read-only if you only read, and justify each scope in the writeup.
-- **No secrets in the repo.** Read from env from the first commit. Commit `.mcp.json.example`; gitignore the real one.
-- **Handle the token dying mid-session.** A long-running server must not try to open a browser during a tool call. Return an actionable error instead.
+- 認可コードの交換を一通り実装し、トークンを**キャッシュ**して、期限切れのときは**黙って更新**すること。
+- **最小限のスコープ。** 読み取りしかしないなら読み取り専用を要求し、writeup で各スコープが必要な理由を説明すること。
+- **リポジトリに秘密情報を入れない。** 最初のコミットから環境変数で読み込むこと。`.mcp.json.example` をコミットし、本物は gitignore すること。
+- **セッションの途中でトークンが無効になる場合に対処する。** 長時間動くサーバーは、ツール呼び出しの最中にブラウザを開こうとしてはいけません。代わりに、対処可能なエラーを返してください。
 
-## Part IV: Integrate and Demonstrate (20 pts)
+## Part IV: 統合して実演する (20 点)
 
-- Register the server with Claude Code or Cursor and commit the config (`.mcp.json.example`).
-- **Show one end-to-end transcript** where the agent chains at least two of your tools to answer a real prompt: the prompt, which tools fired with what arguments, and the result.
-- **Show one failure** and how your error design handled it. Provoke it if you have to (bad ID, revoked token).
-- At least one test that exercises the server **through the MCP protocol**, not just by calling your Python functions.
+- サーバーを Claude Code か Cursor に登録し、設定(`.mcp.json.example`)をコミットすること。
+- エージェントが自分のツールを少なくとも 2 つ連携させて実際のプロンプトに答える、**エンドツーエンドのやりとりを 1 つ示す**こと。プロンプト、どのツールがどの引数で呼ばれたか、そして結果。
+- **失敗を 1 つ示し**、自分のエラー設計がそれをどう扱ったかを示すこと。必要ならわざと起こしてください(不正な ID、取り消されたトークン)。
+- Python の関数を直接呼ぶだけでなく、**MCP プロトコル経由で**サーバーを動かすテストを少なくとも 1 つ。
 
-## Deliverables
+## 提出物
 
-In `week2/`: your server code, `.mcp.json.example`, tests, and a completed `writeup.md`.
+`week2/` に: サーバーのコード、`.mcp.json.example`、テスト、そして記入済みの `writeup.md`。
 
-## Evaluation Rubric (100 pts total)
+## 評価基準 (合計 100 点)
 
-| Part | Points | What earns full credit |
+| Part | 点数 | 満点の条件 |
 |---|---|---|
-| I. Server | 25 | 3+ composing tools, one write tool, runs from a documented command |
-| II. Agent ergonomics | 30 | Schema-level constraints, shaped output, structured errors, chaining docstrings, a brake on the write tool |
-| III. OAuth | 25 | Working code exchange with caching and refresh; minimal justified scopes; no secrets committed; sane mid-session expiry path |
-| IV. Integration | 20 | Committed config, a real chained transcript, a demonstrated failure path, one protocol-level test |
+| I. サーバー | 25 | 組み合わさるツールが 3 つ以上、書き込みツールが 1 つ、ドキュメントに記載したコマンドで起動する |
+| II. エージェントにとっての使いやすさ | 30 | スキーマレベルの制約、整形された出力、構造化されたエラー、ツールをつなぐ docstring、書き込みツールのブレーキ |
+| III. OAuth | 25 | キャッシュと更新を備えた動作するコード交換、理由を説明した最小限のスコープ、秘密情報をコミットしていない、セッション途中の期限切れへの妥当な対処 |
+| IV. 統合 | 20 | コミットされた設定、実際にツールが連携したやりとり、実演した失敗時の動作、プロトコルレベルのテストが 1 つ |
 
-Deductions for committed secrets, and for tools whose docstrings contradict their schemas.
+秘密情報をコミットした場合と、docstring がスキーマと矛盾するツールがある場合は減点します。
 
-## SUBMISSION INSTRUCTIONS
+## 提出方法
 
-1. Make sure you have all changes pushed to your remote repository for grading.
-2. **Make sure you've added `mihail911`, `isaackann`, and `vdaita` as collaborators on your assignment repository.**
-3. Submit via Gradescope.
-4. **Optional: Clean up when you're done**: Remove the server from your agent config (`claude mcp remove <name>`, or delete the local `.mcp.json` entry), delete your cached token file, and revoke the OAuth app's access from the provider's account settings.
+1. 採点のため、すべての変更をリモートリポジトリに push してください。
+2. **課題リポジトリのコラボレーターに `mihail911`、`isaackann`、`vdaita` を追加したことを確認してください。**
+3. Gradescope から提出します。
+4. **任意: 終わったら後片付けをする**: エージェントの設定からサーバーを削除し(`claude mcp remove <name>`、またはローカルの `.mcp.json` のエントリを削除)、キャッシュしたトークンファイルを削除し、プロバイダーのアカウント設定から OAuth アプリのアクセスを取り消します。

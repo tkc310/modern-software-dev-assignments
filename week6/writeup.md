@@ -1,82 +1,82 @@
 # Assignment 6 (Writeup)
 
-## Part I: Baseline
+## Part I: ベースライン
 
-Run the provided `run.sh` on the starter incident (`python tools/practice.py`). Record the result below; add rows if you repeat it.
+配布された `run.sh` をスターターインシデントで実行し(`python tools/practice.py`)、結果を以下に記録します。繰り返し実行した場合は行を追加してください。
 
-| Run | Repair | Impact | Cost | Model requests | Time |
-| --- | ------ | ------ | ---- | -------------- | ---- |
-| 1   | TODO   | TODO   | TODO | TODO           | TODO |
+| 実行 | Repair | Impact | コスト | モデルへのリクエスト数 | 時間 |
+| ---- | ------ | ------ | ------ | ---------------------- | ---- |
+| 1    | TODO   | TODO   | TODO   | TODO                   | TODO |
 
-**Tokens by kind**, averaged if you ran the baseline more than once:
+**種類別のトークン数**(ベースラインを複数回実行した場合は平均):
 
-| Model | Input | Output | Cache read | Cache write | Cost |
-| ----- | ----- | ------ | ---------- | ----------- | ---- |
-| TODO  | TODO  | TODO   | TODO       | TODO        | TODO |
+| モデル | 入力 | 出力 | キャッシュ読み取り | キャッシュ書き込み | コスト |
+| ------ | ---- | ---- | ------------------ | ------------------ | ------ |
+| TODO   | TODO | TODO | TODO               | TODO               | TODO   |
 
-**Where did the money go?** Which kind of token dominated, and what in the run produced it:
+**お金はどこに使われたか?** どの種類のトークンが大半を占めたか、そして実行の中の何がそれを生んだか:
 
 > TODO
 
-**What did the baseline get wrong?** Record scenarios passed per category and the impact report's precision and recall (averaged if you repeated the run). Then read the transcripts: what did the agent believe, and where did that belief come from?
+**ベースラインは何を間違えたか?** カテゴリごとに合格したシナリオの数と、影響レポートの適合率・再現率を記録します(繰り返した場合は平均)。そのうえでトランスクリプトを読んでください: エージェントは何を信じていて、その思い込みはどこから来たのか?
 
-| Category | Passed |
+| カテゴリ | 合格数 |
 | -------- | ------ |
 | TODO     | TODO   |
 
 > TODO
 
-## Part II: Experiments
+## Part II: 実験
 
-One row per change you tried, including the ones you dropped. Try to run each change a few times to check its reliability; report how many runs you made.
+試した変更ごとに 1 行。採用しなかったものも含めます。変更ごとに何度か実行して信頼性を確かめ、何回実行したかを報告してください。
 
-| #   | Change | Why you expected it to help | Runs passed / attempted | Avg repair / impact | Avg cost | Kept? |
-| --- | ------ | --------------------------- | ----------------------- | ------------------- | -------- | ----- |
-| 1   | TODO   | TODO                        | TODO                    | TODO                | TODO     | TODO  |
-| 2   | TODO   | TODO                        | TODO                    | TODO                | TODO     | TODO  |
-| 3   | TODO   | TODO                        | TODO                    | TODO                | TODO     | TODO  |
+| #   | 変更 | 効果があると考えた理由 | 合格した実行 / 試した実行 | 平均 repair / impact | 平均コスト | 採用? |
+| --- | ---- | ---------------------- | ------------------------- | -------------------- | ---------- | ----- |
+| 1   | TODO | TODO                   | TODO                      | TODO                 | TODO       | TODO  |
+| 2   | TODO | TODO                   | TODO                      | TODO                 | TODO       | TODO  |
+| 3   | TODO | TODO                   | TODO                      | TODO                 | TODO       | TODO  |
 
-**The change that fixed the most failing categories**, and why it worked:
-
-> TODO
-
-**The change that saved the most money**, and why it worked:
+**不合格のカテゴリを最も多く直した変更**と、それが効いた理由:
 
 > TODO
 
-**A change that did not work**, and what it showed you:
+**最もお金を節約できた変更**と、それが効いた理由:
 
 > TODO
 
-**Your final setup.** What `run.sh` does, step by step, and which model handles each step:
+**うまくいかなかった変更**と、そこからわかったこと:
 
 > TODO
 
-**Final setup on the starter incident.** Record your results; add rows for repeated runs. Briefly explain any variation you observed.
-
-| Run | Repair | Impact | Cost |
-| --- | ------ | ------ | ---- |
-| 1   | TODO   | TODO   | TODO |
-
-**What will transfer?** The held-out task is a different incident in Switchyard. Which parts of your setup are about how to work in this repository and its evidence, and which might only have helped with duplicate events:
+**最終的な構成。** `run.sh` が何をするかを段階的に、そして各段階をどのモデルが担当するか:
 
 > TODO
 
-## Part III: Graded Submissions
+**スターターインシデントでの最終構成の結果。** 結果を記録してください。繰り返した場合は行を追加します。見られたばらつきがあれば簡単に説明してください。
 
-Upload a zip of your `week6/` folder to the **Assignment 6 (Autograder)** assignment on Gradescope (up to 3 submissions, one run each) and report your autograder scores.
+| 実行 | Repair | Impact | コスト |
+| ---- | ------ | ------ | ------ |
+| 1    | TODO   | TODO   | TODO   |
 
-| Submission (up to 3, one run each) | Repair | Impact | Passed? | Cost | What you changed before it |
-| ---------------------------------- | ------ | ------ | ------- | ---- | -------------------------- |
-| 1                                  | TODO   | TODO   | TODO    | TODO | n/a                        |
-| 2                                  | TODO   | TODO   | TODO    | TODO | TODO                       |
-| 3                                  | TODO   | TODO   | TODO    | TODO | TODO                       |
-
-**Starter incident versus held-out incident.** Did repair, impact and cost carry over? If not, give your best explanation, accounting for each submission having only one graded run:
+**何が通用するか?** 非公開のタスクは Switchyard の別のインシデントです。構成のうち、このリポジトリとその証拠を扱う方法に関わる部分はどれで、重複イベントの件にしか役立たなかったかもしれない部分はどれか:
 
 > TODO
 
-## Submission
+## Part III: 採点時の提出
 
-1. `Command (⌘) + F` for `TODO`. No results means you're done. Delete rows you did not need.
-2. Push all changes to your remote repository and submit the repository link to the **Assignment 6 (Writeup)** assignment on Gradescope. You can resubmit it as often as you like; your `week6/` folder goes to the separate **Assignment 6 (Autograder)** assignment (up to 3 submissions).
+`week6/` フォルダーの zip を Gradescope の **Assignment 6 (Autograder)** にアップロードし(最大 3 回の提出、各 1 回の実行)、オートグレーダーのスコアを報告してください。
+
+| 提出(最大 3 回、各 1 回の実行) | Repair | Impact | 合格? | コスト | その前に変えたこと |
+| -------------------------------- | ------ | ------ | ----- | ------ | ------------------ |
+| 1                                | TODO   | TODO   | TODO  | TODO   | n/a                |
+| 2                                | TODO   | TODO   | TODO  | TODO   | TODO               |
+| 3                                | TODO   | TODO   | TODO  | TODO   | TODO               |
+
+**スターターインシデントと非公開のインシデントの比較。** repair、impact、コストは引き継がれたか? そうでなければ、各提出の採点が 1 回の実行だけであることも踏まえて、最も妥当な説明をしてください:
+
+> TODO
+
+## 提出
+
+1. `Command (⌘) + F` で `TODO` を検索します。見つからなければ完了です。使わなかった行は削除してください。
+2. すべての変更をリモートリポジトリに push し、リポジトリのリンクを Gradescope の **Assignment 6 (Writeup)** に提出します。何度でも再提出できます。`week6/` フォルダーは別の **Assignment 6 (Autograder)** に提出します(最大 3 回)。

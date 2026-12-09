@@ -1,32 +1,32 @@
-# Week 1: Trace Dissection of a Real Claude Code Session
+# Week 1: 実際の Claude Code セッションのトレース解剖
 
-## Assignment Overview
+## 課題の概要
 
-This week you will put a real Claude Code session behind a proxy, capture the actual HTTP requests it sends, and **dissect them**. You are not building anything new. You are reading someone else's production system at the level of detail where its design decisions become visible.
+今週は、実際の Claude Code セッションをプロキシ経由で動かし、送信される HTTP リクエストをそのままキャプチャして**解剖**します。新しいものは何も作りません。他人が作った本番システムを、設計上の判断が見えてくる粒度で読み解く課題です。
 
-### Learning Goals
+### 学習目標
 
-- **Trace** a real coding session from a production-grade coding agent and understand its call structure.
-- **Identify** how prompting, tool schemas, and model responses interact during a non-trivial coding task.
-- **Reflect** on which behaviors you would replicate, and which you would change, in your own custom agents.
+- 本番品質のコーディングエージェントによる実際のコーディングセッションを**トレース**し、その呼び出し構造を理解する。
+- 簡単ではないコーディングタスクの中で、プロンプト、ツールスキーマ、モデルの応答がどう相互作用するかを**見極める**。
+- 自分でカスタムエージェントを作るとき、どの振る舞いを真似し、どれを変えるかを**振り返る**。
 
-## Materials
+## 資料
 
-- **[Intercepting Claude Code Requests](https://www.ai.moda/en/blog/tutorial-intercepting-claude-code-requests)**: the technique this assignment is built on. Read it first.
-- **[Anthropic Messages API reference](https://docs.claude.com/en/api/messages)**: the request shape you will be reading (`system`, `tools`, `messages`).
-- **[Claude Code settings reference](https://docs.claude.com/en/docs/claude-code/settings)**: how user-level (`~/.claude/settings.json`) and project-level (`.claude/settings.json`) settings work.
+- **[Intercepting Claude Code Requests](https://www.ai.moda/en/blog/tutorial-intercepting-claude-code-requests)**: この課題の土台となる手法です。最初に読んでください。
+- **[Anthropic Messages API reference](https://docs.claude.com/en/api/messages)**: これから読むリクエストの形(`system`、`tools`、`messages`)。
+- **[Claude Code settings reference](https://docs.claude.com/en/docs/claude-code/settings)**: ユーザーレベル(`~/.claude/settings.json`)とプロジェクトレベル(`.claude/settings.json`)の設定の仕組み。
 
-## Setup
+## セットアップ
 
-**Prerequisite: Claude Code**. Stanford provides access to Claude Code via your SUNet ID. If you haven't activated your account yet, [request access](https://uit.stanford.edu/service/claude), then [install and sign in](https://code.claude.com/docs/en/setup). After your account is approved and you have completed the install, confirm with `claude --version` and record that version in your writeup.
+**前提条件: Claude Code**。スタンフォード大学は SUNet ID で Claude Code へのアクセスを提供しています。まだアカウントを有効化していない場合は [アクセスを申請](https://uit.stanford.edu/service/claude) し、続いて [インストールとサインイン](https://code.claude.com/docs/en/setup) を行ってください。アカウントが承認されインストールが終わったら、`claude --version` で確認し、そのバージョンを writeup に記録してください。
 
-**1. Install mitmproxy:**
+**1. mitmproxy をインストールする:**
 
-- **macOS**: `brew install --cask mitmproxy`.
-- **Windows**: run the installer from [mitmproxy.org](https://mitmproxy.org/), which puts `mitmweb` on your `PATH`.
-- **Linux, or any platform**: `pip install mitmproxy`, inside the course conda env if you made one.
+- **macOS**: `brew install --cask mitmproxy`。
+- **Windows**: [mitmproxy.org](https://mitmproxy.org/) のインストーラーを実行します。`mitmweb` が `PATH` に追加されます。
+- **Linux、またはどのプラットフォームでも**: `pip install mitmproxy`。コース用の conda 環境を作った場合はその中で実行します。
 
-**2. Start it as a reverse proxy:**
+**2. リバースプロキシとして起動する:**
 
 ```bash
 mitmweb --listen-host 127.0.0.1 --listen-port 58888 \
@@ -34,9 +34,9 @@ mitmweb --listen-host 127.0.0.1 --listen-port 58888 \
         -w session.flows
 ```
 
-Traffic sent to `127.0.0.1:58888` is forwarded to the real API; the inspection UI opens at `http://localhost:8081`. Reverse mode means you point Claude Code at a plain-HTTP local address, so there is no CA certificate to install. `-w session.flows` saves every flow to disk; run the command from a directory **outside** any git repo so the capture file won't be committed by accident.
+`127.0.0.1:58888` に送られた通信は本物の API に転送され、`http://localhost:8081` で確認用の UI が開きます。リバースモードでは Claude Code の接続先をローカルの平文 HTTP アドレスに向けるので、CA 証明書をインストールする必要はありません。`-w session.flows` はすべてのフローをディスクに保存します。キャプチャファイルを誤ってコミットしないよう、このコマンドはどの git リポジトリにも**含まれない**ディレクトリで実行してください。
 
-**3. Point Claude Code at it**: in the repo you will use for Part I, create a **project-level** `.claude/settings.json`:
+**3. Claude Code の接続先をプロキシに向ける**: Part I で使うリポジトリに、**プロジェクトレベル**の `.claude/settings.json` を作成します:
 
 ```json
 {
@@ -47,101 +47,101 @@ Traffic sent to `127.0.0.1:58888` is forwarded to the real API; the inspection U
 }
 ```
 
-> ⚠️ **Don't put this in `~/.claude/settings.json`!** Otherwise, any Claude Code session on your machine will land in your capture (and sessions won't work once `mitmweb` is stopped).
+> ⚠️ **これを `~/.claude/settings.json` に書かないでください!** 書いてしまうと、マシン上のすべての Claude Code セッションがキャプチャに入ってしまいます(さらに `mitmweb` を止めるとセッションが動かなくなります)。
 
-**4. Verify**: start a new `claude` session, send anything, and confirm a `POST /v1/messages` flow appears in mitmweb.
+**4. 動作確認**: 新しい `claude` セッションを開始して何かを送り、mitmweb に `POST /v1/messages` のフローが現れることを確認します。
 
-**5. Post-Assignment**: when you're done, delete the repo's `.claude/settings.json` (or its `env` block) and stop `mitmweb`.
+**5. 課題の後片付け**: 終わったら、リポジトリの `.claude/settings.json`(またはその `env` ブロック)を削除し、`mitmweb` を停止してください。
 
-## Part I: Capture a Session (15 pts)
+## Part I: セッションをキャプチャする (15 点)
 
-Run **one** session under the proxy meeting all four requirements:
+以下の 4 つの要件をすべて満たすセッションを、プロキシ経由で**1 回**実行します:
 
-1. **Multi-file**: touches at least two files.
-2. **Fails at least once**: you need an error-recovery sequence. Breaking a test on purpose is the reliable way to get one.
-3. **Long enough to plan**: the agent should make an explicit plan, not fire a single tool call: a task list, plan mode, or a plan file.
-4. **Your own repo**: a scratch project, not this one.
+1. **複数ファイル**: 少なくとも 2 つのファイルに手を入れること。
+2. **少なくとも 1 回は失敗する**: エラーから立ち直る流れが必要です。わざとテストを壊すのが確実な方法です。
+3. **計画を立てるのに十分な長さ**: エージェントが単発のツール呼び出しで終わらず、明示的な計画を立てること。タスクリスト、プランモード、計画ファイルのいずれか。
+4. **自分のリポジトリ**: このリポジトリではなく、試し用のプロジェクト。
 
-**Task ideas**, if you'd rather not invent one:
+自分でタスクを考えたくない場合の**タスク例**:
 
-- Delete a function that other modules import, then ask Claude to restore full functionality with the tests passing.
-- Add an endpoint plus tests to a small web app, then ask it to make the suite pass on a dependency version you don't have installed.
-- Rename a module and have it update every import, then run lint and tests.
-- Ask for a feature that requires an unfamiliar library, so the agent has to look up the API before it can write anything.
+- 他のモジュールから import されている関数を削除し、テストが通る状態まで機能を完全に復元するよう Claude に頼む。
+- 小さな Web アプリにエンドポイントとテストを追加し、インストールしていない依存関係のバージョンでテストスイートが通るようにしてもらう。
+- モジュール名を変更してすべての import を更新させ、そのあと lint とテストを実行させる。
+- 慣れないライブラリが必要な機能を頼み、エージェントがコードを書く前に API を調べなければならない状況にする。
 
-In the mitmweb UI, select a `POST /v1/messages` flow and download the **request body** as JSON. Keep these locally. You are not submitting them, but every later part is graded on evidence drawn from them, so keep enough to support your answers.
+mitmweb の UI で `POST /v1/messages` のフローを選び、**リクエストボディ**を JSON としてダウンロードします。これらは手元に保管してください。提出はしませんが、以降のすべての Part はここから引いた根拠をもとに採点されるので、回答を裏付けられるだけの量を残しておいてください。
 
-If your mitmweb session terminates, you can work from the saved `session.flows` file: reopen it with `mitmweb -r session.flows`.
+mitmweb のセッションが終了してしまった場合は、保存された `session.flows` ファイルを `mitmweb -r session.flows` で開き直して作業できます。
 
-### ⚠️ Sanitize what you quote
+### ⚠️ 引用するものはサニタイズする
 
-Your capture contains your own source code, file paths, and credentials. Nothing from it should reach the repo except the excerpts you deliberately quote in `writeup.md`.
+キャプチャには、自分のソースコード、ファイルパス、認証情報が含まれています。`writeup.md` に意図的に引用する抜粋以外は、何ひとつリポジトリに入れないでください。
 
-- Never paste raw flows or HTTP headers, since that is where `x-api-key` / `authorization` live.
-- **Request bodies can contain secrets too.** Anything the agent read (`.env`, config files, command outputs) is replayed in `messages`. Check tool results before quoting them.
-- Keep `session.flows` out of every git repo.
-- Redact private content in your quotes with a visible marker (`[REDACTED: internal hostname]`), not a silent deletion.
-- If an excerpt can't be sanitized without destroying its meaning, re-capture on a throwaway repo.
+- 生のフローや HTTP ヘッダーは絶対に貼り付けないこと。`x-api-key` や `authorization` があるのはそこです。
+- **リクエストボディにも秘密情報が含まれることがあります。** エージェントが読んだもの(`.env`、設定ファイル、コマンドの出力)は `messages` の中で再送されます。引用する前にツールの結果を確認してください。
+- `session.flows` はどの git リポジトリにも入れないこと。
+- 引用中の非公開の内容は、黙って削除するのではなく、目に見える印(`[REDACTED: internal hostname]`)で伏せ字にすること。
+- 意味を壊さずにサニタイズできない抜粋は、使い捨てのリポジトリでキャプチャし直すこと。
 
-## Part II: Annotate the System Prompt (25 pts)
+## Part II: システムプロンプトに注釈を付ける (25 点)
 
-Break the `system` block and any messages with `role: "system"` into their sections. For each, answer: **what behavior is this buying, and what failure mode is it defending against?** An annotation, not a summary.
+`system` ブロックと、`role: "system"` を持つメッセージをセクションごとに分解します。それぞれについて、**どんな振る舞いを得るためのものか、そしてどんな失敗パターンを防いでいるのか**に答えてください。求めているのは要約ではなく注釈です。
 
-Cover at least:
+少なくとも以下を扱ってください:
 
-- **Structure**: the major sections, their order, and why that order.
-- **Tone and verbosity**: the specific language controlling response length and format, and why it is worth the tokens.
-- **When not to act**: destructive-operation gates, scope limits, refusal conditions.
-- **Environment context**: what the agent is told about the machine, repo, and session, and where that lives in the request.
+- **構成**: 主なセクション、その順序、そしてなぜその順序なのか。
+- **トーンと冗長さ**: 応答の長さや形式を制御している具体的な文言と、それがトークンを使う価値がある理由。
+- **行動すべきでないとき**: 破壊的な操作のゲート、スコープの制限、拒否の条件。
+- **環境のコンテキスト**: エージェントがマシン、リポジトリ、セッションについて何を伝えられているか、そしてそれがリクエストのどこにあるか。
 
-Then, on `<system-reminder>` specifically: where do they appear (system block, messages, or both, citing an example), what two distinct purposes can you evidence, and why inject them mid-conversation rather than stating them once up front?
+そのうえで、特に `<system-reminder>` について: どこに現れるのか(system ブロック、messages、またはその両方。例を引用すること)、根拠を示せる 2 つの異なる目的は何か、そして最初に一度述べるのではなく会話の途中で差し込むのはなぜか、を答えてください。
 
-## Part III: Annotate the Tool Design (25 pts)
+## Part III: ツール設計に注釈を付ける (25 点)
 
-**Inventory: numbers, not prose.** How many tools were available, broken down by built-in vs. MCP-provided vs. deferred/searchable? Note any change in the tool set across requests and what triggered it. A good answer reads *"117 tools in the first request: 35 built-in, 82 from three MCP servers"*, not *"there were many tools available."*
+**一覧: 文章ではなく数字で。** 利用可能なツールはいくつあり、組み込み・MCP 提供・遅延読み込み(検索可能)の内訳はどうなっていたか。リクエストをまたいでツールセットに変化があればそれと、そのきっかけも書いてください。良い回答は *「最初のリクエストで 117 ツール: 組み込み 35、3 つの MCP サーバーから 82」* のように書きます。*「多くのツールが利用可能だった」* ではいけません。
 
-**Design analysis.** Pick **two** tools and analyze each as interface design:
+**設計の分析。** ツールを**2 つ**選び、それぞれをインターフェース設計として分析します:
 
-- Reproduce the relevant part of the schema.
-- Why this parameter set? What is required, what is optional, what is deliberately not exposed?
-- What is the description defending against? Tool descriptions in a mature agent are largely accumulated scar tissue. Find a sentence that exists only because a model kept doing the wrong thing, and name that wrong thing.
-- What does the tool deliberately *not* do, and what does that imply about the surrounding system?
+- スキーマの該当部分を再掲する。
+- なぜこのパラメーター構成なのか。何が必須で、何が任意で、何があえて公開されていないのか。
+- 説明文は何を防ごうとしているのか。成熟したエージェントのツール説明は、その大部分が積み重なった傷跡です。モデルが同じ間違いを繰り返したからこそ存在する一文を見つけ、その間違いが何かを言い当ててください。
+- そのツールがあえて*しない*ことは何か。それは周囲のシステムについて何を示唆しているか。
 
-Pick two tools that differ. Two file-manipulation tools is a weak selection; a file tool paired with an orchestration tool or one with an unusual failure contract is a strong one.
+性質の異なる 2 つのツールを選んでください。ファイル操作のツールを 2 つ選ぶのは弱い選択です。ファイルツールとオーケストレーション用のツール、あるいは失敗時の取り決めが独特なツールを組み合わせるのが強い選択です。
 
-## Part IV: Behavioral Analysis with Evidence (25 pts)
+## Part IV: 根拠に基づく振る舞いの分析 (25 点)
 
-Answer each question from your own trace. Every answer must **cite its evidence** (which request, message index, tool call) and **label itself `[OBSERVED]` or `[INFERRED]`**: observed means you can point at it in your capture, inferred means you are reasoning from definitions without having watched it happen. Both are acceptable; mislabeling is not, and unlabeled answers earn no credit.
+それぞれの問いに、自分のトレースをもとに答えてください。どの回答も**根拠を引用**し(どのリクエスト、どのメッセージのインデックス、どのツール呼び出しか)、**`[OBSERVED]` か `[INFERRED]` のラベルを付けて**ください。OBSERVED はキャプチャの中で指し示せること、INFERRED は実際に起きるのを見たわけではなく定義から推論していることを意味します。どちらでも構いませんが、ラベルの付け間違いは認められず、ラベルのない回答には点が付きません。
 
-- **Error recovery**: walk one failure end to end. What did the agent see, what did it try next, how many turns did recovery take? Quote verbatim.
-- **Planning**: a tool, a prompt instruction, emergent behavior, or a combination? What evidence separates those?
-- **Plans and task state**: how does one get created and advanced? What does the model see about task state each turn, and where does it live in the request?
-- **Subagents**: when does the agent delegate? What does the subagent get told, and what comes back? (An honest `[INFERRED]` is fine if your session never triggered one.)
-- **Context management**: as the session grows, what changes in the payloads? How are earlier turns represented later?
+- **エラーからの回復**: 失敗を 1 つ、最初から最後まで追ってください。エージェントは何を見て、次に何を試し、回復までに何ターンかかったか。逐語的に引用してください。
+- **計画**: ツールによるものか、プロンプトの指示か、自然に生じた振る舞いか、それともその組み合わせか。それらを区別できる根拠は何か。
+- **計画とタスクの状態**: 計画はどのように作られ、どう進められるのか。モデルは毎ターン、タスクの状態について何を見ていて、それはリクエストのどこにあるのか。
+- **サブエージェント**: エージェントはいつ委任するのか。サブエージェントには何が伝えられ、何が返ってくるのか。(セッションで一度もサブエージェントが起動しなかった場合は、正直な `[INFERRED]` で構いません。)
+- **コンテキスト管理**: セッションが長くなるにつれて、ペイロードの何が変わるのか。以前のターンは後でどう表現されるのか。
 
-## Part V: Reflection (10 pts)
+## Part V: 振り返り (10 点)
 
-At most one page: **two decisions you would copy** and the problem each solves; **one you would make differently**, engaging with why it might be there; and **one thing the trace changed** about how you will steer a coding agent day to day.
+最大 1 ページ: **真似したい判断を 2 つ**と、それぞれが解決している問題。**自分なら変える判断を 1 つ**、それがなぜそうなっているのかにも向き合ったうえで。そして、**トレースを見て変わったこと**を 1 つ、日々コーディングエージェントをどう導くかという観点で。
 
-## Deliverables
+## 提出物
 
-A completed **`week1/writeup.md`** with every `TODO` filled in. Your captured traces stay on your machine.
+すべての `TODO` を埋めた **`week1/writeup.md`**。キャプチャしたトレースは手元のマシンに残しておきます。
 
-## Evaluation Rubric (100 pts total)
+## 評価基準 (合計 100 点)
 
-| Part | Points | What earns full credit |
+| Part | 点数 | 満点の条件 |
 |---|---|---|
-| I. Capture & reproducibility | 15 | All four session requirements met; setup and session documented well enough to reproduce from your writeup alone |
-| II. System prompt annotation | 25 | Sections tied to behavior and failure modes; `<system-reminder>` explained with cited examples |
-| III. Tool inventory & design | 25 | Concrete counts with a breakdown; two genuinely different tools analyzed as interface design |
-| IV. Behavioral analysis | 25 | Every answer cited and correctly labeled; error recovery quoted verbatim |
-| V. Reflection | 10 | Specific, argued positions rather than restatement |
+| I. キャプチャと再現性 | 15 | セッションの 4 要件をすべて満たし、writeup だけで再現できる程度にセットアップとセッションが記録されている |
+| II. システムプロンプトの注釈 | 25 | セクションが振る舞いと失敗パターンに結び付けられ、`<system-reminder>` が引用例とともに説明されている |
+| III. ツールの一覧と設計 | 25 | 内訳付きの具体的な数があり、性質の異なる 2 つのツールがインターフェース設計として分析されている |
+| IV. 振る舞いの分析 | 25 | すべての回答に引用と正しいラベルがあり、エラーからの回復が逐語的に引用されている |
+| V. 振り返り | 10 | 単なる言い換えではなく、具体的で論拠のある立場が示されている |
 
-Deductions for unsanitized credentials in quoted excerpts, and for claims presented as observation that your trace does not support.
+引用した抜粋にサニタイズされていない認証情報が含まれている場合や、トレースが裏付けていない主張を観察結果として示している場合は減点します。
 
-## SUBMISSION INSTRUCTIONS
+## 提出方法
 
-1. Make sure you have all changes pushed to your remote repository for grading.
-2. **Make sure you've added `mihail911`, `isaackann`, and `vdaita` as collaborators on your assignment repository.**
-3. Submit via Gradescope.
-4. **Don't forget to remove `ANTHROPIC_BASE_URL` from your repo's `.claude/settings.json`!**
+1. 採点のため、すべての変更をリモートリポジトリに push してください。
+2. **課題リポジトリのコラボレーターに `mihail911`、`isaackann`、`vdaita` を追加したことを確認してください。**
+3. Gradescope から提出します。
+4. **リポジトリの `.claude/settings.json` から `ANTHROPIC_BASE_URL` を削除するのを忘れないでください!**

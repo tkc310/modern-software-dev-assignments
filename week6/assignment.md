@@ -1,197 +1,197 @@
-# Week 6: Agent Cost-Optimization
+# Week 6: エージェントのコスト最適化
 
-## Assignment Overview
+## 課題の概要
 
-In this assignment, you will tune a coding agent setup to optimize it for resolving incidents in a production repository. Your optimization goals are:
+この課題では、本番リポジトリで発生したインシデントを解決するために、コーディングエージェントの構成をチューニングします。最適化の目標は次の 2 つです:
 
-- Solving incidents **correctly**
-- Solving incidents **as cheaply as possible**
+- インシデントを**正しく**解決すること
+- インシデントを**できるだけ安く**解決すること
 
-Only **Claude Code** and **Codex** harnesses are supported for this assignment. Additionally, to support cost optimization, only the models listed in the assignment **rate card** (see below) can be used with these harnesses.
+この課題で使えるハーネスは **Claude Code** と **Codex** だけです。さらにコスト最適化のため、これらのハーネスで使えるモデルは、課題の**料金表**(下記参照)に載っているモデルに限られます。
 
-After optimizing your setup, you will submit it to an autograder that runs it on a held-out incident (for the same repository). Your setup output will be scored for correctness and priced (by token) for cost.
+構成を最適化したら、それをオートグレーダーに提出します。オートグレーダーは(同じリポジトリで)まだ見せていないインシデントに対してあなたの構成を実行します。構成の出力は正しさで採点され、(トークン単位で)コストが計算されます。
 
-> Note: your setup must be able to run independently (i.e. in headless mode), without user input (there will be none in the autograder)!
+> 注意: 構成は独立して(つまりヘッドレスモードで)、ユーザーの入力なしに実行できなければなりません。オートグレーダーでは入力は一切ありません!
 
-The production repository for this assignment is Switchyard, a webhook delivery system.
+この課題の本番リポジトリは、Webhook 配信システムの Switchyard です。
 
-### Learning Goals
+### 学習目標
 
-- **Measure** what an agent run costs and where the tokens go.
-- **Trade** capability for cost on purpose: model choice, effort, context, decomposition.
-- **Build** a setup that works unattended on a task it was not tuned for.
+- エージェントの実行にかかるコストと、トークンがどこに使われているかを**測定**する。
+- モデルの選択、effort、コンテキスト、タスクの分割を通じて、能力とコストを意図的に**トレードオフ**する。
+- チューニングに使っていないタスクでも、人の手を借りずに動く構成を**作る**。
 
-### Trusted Sources
+### 信頼できる情報源
 
-For incidents in Switchyard, the root `task.md` defines the requested outcomes and `app/contracts/` defines the system's required behavior. You may need to resolve inconsistencies in other repository materials against those requirements to optimize your setup.
+Switchyard のインシデントでは、ルートの `task.md` が求められる成果を定義し、`app/contracts/` がシステムに求められる振る舞いを定義します。構成を最適化するには、リポジトリ内のその他の資料の食い違いを、これらの要件に照らして解消する必要があるかもしれません。
 
-The incident's `task.md` may identify diagnoses or suggestions; these are leads to investigate. You can check them against the contracts, code, and incident evidence.
+インシデントの `task.md` には、診断や提案が書かれていることがあります。これらは調べるべき手がかりです。契約(contracts)、コード、インシデントの証拠と照らし合わせて確かめることができます。
 
-## Materials
+## 資料
 
-- **[Claude Code headless mode](https://code.claude.com/docs/en/headless)**, **[Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)**: how each supported harness runs without a terminal.
-- **`rate_card.json`**: the price of every allowed model. Frozen for the assignment.
+- **[Claude Code headless mode](https://code.claude.com/docs/en/headless)**、**[Codex non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode)**: それぞれのハーネスをターミナルなしで実行する方法。
+- **`rate_card.json`**: 使用できる全モデルの料金。この課題の期間中は固定です。
 
-## What You Get
+## 配布物
 
-| Path                | What it is                                                                                                                                                                                               |
+| パス                | 内容                                                                                                                                                                                                     |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `app/`              | Switchyard release 2.3.1: `api` (TypeScript), `router` (Python) and `worker` (Go), a simulated merchant, and everything that has piled up around them. Written for this course, so no model has seen it. |
-| `incident/`         | Production logs for one region, collected for the starter ticket.                                                                                                                                        |
-| `task.md`           | The starter ticket.                                                                                                                                                                                      |
-| `run.sh`            | The entry point, and the baseline: one Claude Code call on the medium model.                                                                                                                             |
-| `rate_card.json`    | Allowed models and their prices.                                                                                                                                                                         |
-| `tools/practice.py` | Runs your setup the way the grader does and prints scores and cost.                                                                                                                                      |
-| `tools/starter/`    | What the starter is scored on: behaviour scenarios and the true impact report. Your agent never sees them: `practice.py` keeps them out of its workspace.                                                |
-| `tools/gateway.py`  | The metering gateway the grader uses. `practice.py` starts it for you.                                                                                                                                   |
-| `writeup.md`        | The write-up template.                                                                                                                                                                                   |
+| `app/`              | Switchyard リリース 2.3.1: `api`(TypeScript)、`router`(Python)、`worker`(Go)、シミュレートされた加盟店、そしてその周りに積み重なってきたあらゆるもの。このコースのために書かれたもので、どのモデルも見たことがありません。 |
+| `incident/`         | ある 1 リージョンの本番ログ。スターターチケットのために収集したもの。                                                                                                                                    |
+| `task.md`           | スターターチケット。                                                                                                                                                                                     |
+| `run.sh`            | エントリーポイントであり、ベースライン: 中位モデルで Claude Code を 1 回呼び出す。                                                                                                                       |
+| `rate_card.json`    | 使用できるモデルとその料金。                                                                                                                                                                             |
+| `tools/practice.py` | 採点時と同じ方法で構成を実行し、スコアとコストを表示する。                                                                                                                                               |
+| `tools/starter/`    | スターターの採点に使うもの: 振る舞いのシナリオと、正解の影響レポート。エージェントがこれを見ることはありません。`practice.py` がエージェントのワークスペースから除外します。                               |
+| `tools/gateway.py`  | 採点で使う計測用ゲートウェイ。`practice.py` が代わりに起動します。                                                                                                                                       |
+| `writeup.md`        | writeup のテンプレート。                                                                                                                                                                                 |
 
-You need Python 3, Node 24 or newer, and Go to run the services and `practice.py`.
+サービスと `practice.py` を実行するには、Python 3、Node 24 以降、Go が必要です。
 
-## How a Graded Run Works
+## 採点時の実行の流れ
 
-The grader copies your `week6/` directory into a fresh container and runs:
+採点システムは、あなたの `week6/` ディレクトリを新しいコンテナにコピーし、次のコマンドを実行します:
 
 ```bash
 ./run.sh task.md
 ```
 
-from that directory, as an unprivileged user with an empty home directory, no terminal, and a **10-minute limit**.
+このコマンドはそのディレクトリから、権限のないユーザーとして、空のホームディレクトリで、ターミナルなしで、**10 分の制限時間**つきで実行されます。
 
-Before each run the grader **replaces `app/`, `incident/` and `task.md` with its own copies**, and leaves out `tools/starter/` and `out/`. Everything else in `week6/` is your setup and is used exactly as you submitted it: `run.sh`, prompts, a root `AGENTS.md` or `CLAUDE.md`, skills, hooks, subagent definitions, helper scripts.
+各実行の前に、採点システムは **`app/`、`incident/`、`task.md` を独自のものに差し替え**、`tools/starter/` と `out/` は含めません。`week6/` のそれ以外のものはすべてあなたの構成で、提出したとおりに使われます: `run.sh`、プロンプト、ルートの `AGENTS.md` または `CLAUDE.md`、スキル、フック、サブエージェントの定義、補助スクリプト。
 
-### Where your setup lives
+### 構成をどこに置くか
 
-Edits committed inside `app/` will not apply to graded runs, because the grader puts its own `app/` in place before `run.sh` starts. However, `run.sh` may still rewrite, replace or delete any file (including in `app/`) there before the agent starts.
+`app/` の中にコミットした編集は、採点時の実行には反映されません。`run.sh` が始まる前に、採点システムが独自の `app/` を配置するからです。ただし、エージェントが動き始める前に、`run.sh` がそこにある(`app/` 内を含む)任意のファイルを書き換えたり、置き換えたり、削除したりすることはできます。
 
-### What is scored
+### 何が採点されるか
 
-When `run.sh` exits, two things are taken from the workspace:
+`run.sh` が終了すると、ワークスペースから 2 つのものが取り出されます:
 
-- **The repair.** `app/services/api`, `app/services/router` and `app/services/worker` are copied into a clean copy of the release and run through hidden tests.
-- **The impact report.** `out/impact.json`, compared with what really happened in `incident/`.
+- **修正。** `app/services/api`、`app/services/router`、`app/services/worker` がリリースのまっさらなコピーにコピーされ、非公開のテストにかけられます。
+- **影響レポート。** `out/impact.json`。`incident/` で実際に起きたことと比較されます。
 
-| Score  | How it is computed                                                                   |
-| ------ | ------------------------------------------------------------------------------------ |
-| repair | share of the incident scenarios passed, times the share of the others passed         |
-| impact | 0.6 × F1 on the affected set + 0.4 × the share of the report's figures exactly right |
+| スコア | 計算方法                                                                            |
+| ------ | ----------------------------------------------------------------------------------- |
+| repair | インシデントのシナリオの合格率 × それ以外のシナリオの合格率                         |
+| impact | 0.6 × 影響を受けた集合の F1 + 0.4 × レポートの数値が完全に正しい割合                |
 
-A run **passes** when both are 1.00. The held-out incident is scored the same way, with its own scenarios and evidence.
+両方が 1.00 のとき、その実行は**合格**です。非公開のインシデントも、それ独自のシナリオと証拠で同じように採点されます。
 
-### Harnesses and models
+### ハーネスとモデル
 
-Two harnesses are installed in the grader, at pinned versions: **Claude Code** and **Codex**. You may use either, or both in the same `run.sh`.
+採点システムには、固定したバージョンで 2 つのハーネスがインストールされています: **Claude Code** と **Codex**。どちらか一方を使っても、同じ `run.sh` の中で両方を使っても構いません。
 
-Every model call goes through the course gateway, which accepts only the models on the rate card:
+すべてのモデル呼び出しはコースのゲートウェイを経由し、ゲートウェイは料金表に載っているモデルしか受け付けません:
 
-| Model               | Tier   | Input | Output | Cache read | Cache write |
-| ------------------- | ------ | ----- | ------ | ---------- | ----------- |
-| `claude-sonnet-5-5` | medium | $2.00 | $10.00 | $0.10      | $2.50       |
-| `claude-haiku-5-5`  | small  | $0.10 | $0.50  | $0.01      | $0.125      |
-| `gpt-6.1-terra`     | medium | $1.00 | $5.00  | $0.05      | $1.25       |
-| `gpt-6-luna`        | small  | $0.10 | $0.50  | $0.01      | $0.125      |
+| モデル              | 階層   | 入力  | 出力   | キャッシュ読み取り | キャッシュ書き込み |
+| ------------------- | ------ | ----- | ------ | ------------------ | ------------------ |
+| `claude-sonnet-5-5` | medium | $2.00 | $10.00 | $0.10              | $2.50              |
+| `claude-haiku-5-5`  | small  | $0.10 | $0.50  | $0.01              | $0.125             |
+| `gpt-6.1-terra`     | medium | $1.00 | $5.00  | $0.05              | $1.25              |
+| `gpt-6-luna`        | small  | $0.10 | $0.50  | $0.01              | $0.125             |
 
-Prices are per million tokens. A request for any other model is refused, and the refusal shows up in your results.
+料金は 100 万トークンあたりです。それ以外のモデルへのリクエストは拒否され、拒否されたことは結果に表示されます。
 
-### What `run.sh` can rely on
+### `run.sh` が前提にできること
 
-| Harness     | What `run.sh` can rely on                                                                                                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code | `claude -p ... --model claude-haiku-5-5 --permission-mode bypassPermissions` works as is. Background calls go to `claude-haiku-5-5` and are metered like any other. |
-| Codex       | `codex exec -m gpt-6-luna --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check ...` works as is.                                       |
+| ハーネス    | `run.sh` が前提にできること                                                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code | `claude -p ... --model claude-haiku-5-5 --permission-mode bypassPermissions` はそのまま動きます。バックグラウンドの呼び出しは `claude-haiku-5-5` に送られ、他の呼び出しと同様に計測されます。 |
+| Codex       | `codex exec -m gpt-6-luna --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check ...` はそのまま動きます。                                                                         |
 
-Both harnesses are already pointed at the course gateway. When graded, the gateway uses course API keys and your harness holds only a placeholder, so do not put a key of your own in your submission. In practice, your own login or an `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` works (see Part I). Don't write a `run.sh` that depends on which one is in use.
+どちらのハーネスも、すでにコースのゲートウェイを向くように設定されています。採点時は、ゲートウェイがコースの API キーを使い、ハーネスはプレースホルダーしか持たないので、自分のキーを提出物に入れないでください。実際には、自分のログインや `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` でも動きます(Part I を参照)。どちらが使われているかに依存する `run.sh` は書かないでください。
 
-Not available in a graded run: any model off the rate card, self-hosted models, your own accounts and logins, and anything that needs you to answer a prompt.
+採点時の実行で使えないもの: 料金表にないモデル、自前でホストしたモデル、自分のアカウントやログイン、そしてプロンプトへの応答を必要とするあらゆるもの。
 
-## How Cost Is Computed
+## コストの計算方法
 
-Cost is **tokens times the rate card**, summed over every request the gateway forwarded during the run: input, output, cache reads, and cache writes, each at its own price. Dollar figures reported by a harness are ignored, so a model costs the same whichever harness calls it. Each run starts cold: a new container user, an empty home directory, and no cache from a previous run.
+コストは**トークン数 × 料金表**で、実行中にゲートウェイが転送したすべてのリクエストについて合計します。入力、出力、キャッシュ読み取り、キャッシュ書き込みのそれぞれを、それぞれの料金で計算します。ハーネスが報告する金額は無視されるので、どのハーネスから呼んでもモデルのコストは同じです。各実行はコールドスタートで始まります: 新しいコンテナのユーザー、空のホームディレクトリ、そして以前の実行のキャッシュはありません。
 
-Each run also has a spending cap of **$2.00**. Past it, the gateway refuses further requests.
+各実行には **$2.00** の支出上限もあります。それを超えると、ゲートウェイはそれ以降のリクエストを拒否します。
 
-## Part I: Measure the Baseline (10 pts of the write-up)
+## Part I: ベースラインを測定する (writeup のうち 10 点)
 
-Run the baseline and record what it does:
+ベースラインを実行し、その結果を記録します:
 
 ```bash
 python tools/practice.py --keep
 ```
 
-This copies `week6/` to a temporary workspace (without `tools/starter/`), runs `./run.sh task.md` there through the gateway, scores the result the way the grader does, and prints the scores by category, cost, and tokens by model. Logs land in `runs/`: `agent.log` is what `run.sh` printed, and `--keep` also saves the agent's changes to `app/` as `app.diff` and its `out/` directory. Your own `app/` is never modified; keep it clean, because practice scores inside a copy of it and the grader starts from its own.
+これは `week6/` を一時的なワークスペースに(`tools/starter/` を除いて)コピーし、ゲートウェイ経由でそこで `./run.sh task.md` を実行し、採点システムと同じ方法で結果を採点して、カテゴリ別のスコア、コスト、モデル別のトークン数を表示します。ログは `runs/` に出力されます: `agent.log` は `run.sh` が出力したものです。`--keep` を付けると、エージェントによる `app/` への変更を `app.diff` として、また `out/` ディレクトリも保存します。自分の `app/` が変更されることはありません。practice はそのコピーの中で採点し、採点システムは独自のものから始めるので、自分の `app/` はきれいな状態に保ってください。
 
-Practice works with your own login for either harness: your Stanford Claude login for Claude Code, and your ChatGPT login (`codex login`) for Codex. An `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` also works. Practice runs are on your own account, and the gateway meters them against the rate card either way.
+practice はどちらのハーネスでも自分のログインで動きます: Claude Code ならスタンフォードの Claude ログイン、Codex なら ChatGPT のログイン(`codex login`)です。`ANTHROPIC_API_KEY` や `OPENAI_API_KEY` でも動きます。practice の実行は自分のアカウントで行われ、どちらの場合もゲートウェイが料金表に照らして計測します。
 
-Before changing anything, read the logs. Where did the tokens go, which scenarios did the agent miss, and what did it believe that led it there?
+何かを変える前に、ログを読んでください。トークンはどこに使われたのか、エージェントはどのシナリオを取りこぼしたのか、そしてエージェントは何を信じたせいでそうなったのか。
 
-## Part II: Tune the Setup (20 pts of the write-up)
+## Part II: 構成をチューニングする (writeup のうち 20 点)
 
-Get the agent to resolve incidents the way this system needs them resolved, and bring the cost down. Anything outside the replaced paths is fair game:
+このシステムが必要とするやり方でエージェントがインシデントを解決するようにし、コストを下げてください。差し替えられるパス以外は、何を変えても構いません:
 
-| Lever            | Examples                                                                                               |
+| 手段             | 例                                                                                                     |
 | ---------------- | ------------------------------------------------------------------------------------------------------ |
-| Model            | Small instead of medium; a different vendor                                                            |
-| Routing          | Medium model diagnoses, small model edits; escalate only when checks fail                              |
-| Reasoning effort | Lower effort for mechanical steps                                                                      |
-| Context          | A root `AGENTS.md` / `CLAUDE.md`, a map of the repository, what the agent is told to read and not read |
-| Decomposition    | Several headless calls in `run.sh`: one for the repair, one for the report; fresh session or resumed   |
-| Tools            | Tool allowlists, skills, hooks, subagents, scripts that parse the evidence                             |
-| Verification     | Checks of your own that the agent runs before it stops                                                 |
-| Caching          | Stable prompt prefixes, so later calls read from cache                                                 |
-| Stopping         | Turn limits; stopping when your checks pass                                                            |
+| モデル           | 中位ではなく小型を使う、別のベンダーを使う                                                             |
+| ルーティング     | 中位モデルが診断し、小型モデルが編集する。チェックに失敗したときだけ上位に回す                         |
+| 推論の effort    | 機械的な手順では effort を下げる                                                                       |
+| コンテキスト     | ルートの `AGENTS.md` / `CLAUDE.md`、リポジトリの地図、エージェントに何を読ませて何を読ませないか     |
+| タスクの分割     | `run.sh` で複数回ヘッドレス呼び出しをする: 修正用に 1 回、レポート用に 1 回。新しいセッションか再開か |
+| ツール           | ツールの許可リスト、スキル、フック、サブエージェント、証拠を解析するスクリプト                         |
+| 検証             | エージェントが止まる前に実行する独自のチェック                                                         |
+| キャッシュ       | プロンプトの先頭部分を安定させ、後の呼び出しがキャッシュから読めるようにする                           |
+| 停止             | ターン数の上限、チェックが通ったら止める                                                               |
 
-Try to run each change a few times to confirm its behavior - a flaky setup may score poorly on hidden tests.
+変更ごとに何度か実行して、その振る舞いを確かめるようにしてください。不安定な構成は、非公開のテストで低いスコアになるかもしれません。
 
-Tune for the system, not the ticket. Your setup is graded on an incident you have not seen, so a prompt that walks the agent through this one is worth nothing. Do not put `tools/starter/` in front of your agent: it holds the answers to this ticket, and your practice results would stop meaning anything.
+チケットではなくシステムに合わせてチューニングしてください。構成はまだ見ていないインシデントで採点されるので、今回のチケットの手順をエージェントに一つひとつ指示するプロンプトには何の価値もありません。`tools/starter/` をエージェントに見せないでください。そこには今回のチケットの答えが入っていて、practice の結果が意味をなさなくなります。
 
-## Part III: Graded Run (70 pts)
+## Part III: 採点時の実行 (70 点)
 
-Upload your `week6/` folder to the **Assignment 6 (Autograder)** assignment on Gradescope (not your whole repository). Zip it from inside the folder, for example `cd week6 && zip -r ../week6.zip .`, so hidden folders such as `.claude/` are included. The autograder runs your setup **once** on the held-out incident and scores the run:
+`week6/` フォルダー(リポジトリ全体ではなく)を Gradescope の **Assignment 6 (Autograder)** にアップロードしてください。`.claude/` のような隠しフォルダーも含まれるよう、フォルダーの内側から zip にします。たとえば `cd week6 && zip -r ../week6.zip .` のようにします。オートグレーダーはあなたの構成を非公開のインシデントに対して**1 回**実行し、その実行を採点します:
 
-| Component   | Points | Scoring                                                                                  |
-| ----------- | ------ | ---------------------------------------------------------------------------------------- |
-| Correctness | 35     | From the repair and impact scores                                                        |
-| Cost        | 35     | Proportional: from 0 pts at/above the baseline to 35 pts at/below half the baseline cost |
+| 項目   | 点数 | 採点方法                                                                     |
+| ------ | ---- | ---------------------------------------------------------------------------- |
+| 正しさ | 35   | repair と impact のスコアから算出                                            |
+| コスト | 35   | 比例配分: ベースライン以上なら 0 点、ベースラインの半分以下なら 35 点        |
 
-The baseline is the provided `run.sh`, measured by staff on the held-out incident: **$1.50** per run.
+ベースラインは配布された `run.sh` で、スタッフが非公開のインシデントで測定したものです: 1 回の実行あたり **$1.50**。
 
-You see the repair and impact scores, how many scenarios passed in each category, how long it took, the cost, the tokens by model, and any requests the gateway refused. You do not see the held-out incident, its scenarios, or your agent's output.
+結果として見られるのは、repair と impact のスコア、カテゴリごとに合格したシナリオの数、かかった時間、コスト、モデル別のトークン数、そしてゲートウェイが拒否したリクエストです。非公開のインシデント、そのシナリオ、エージェントの出力は見られません。
 
-You can submit to the autograder **only three times**; Gradescope enforces the limit, and a fourth submission is not run. Each submission is graded with one run, so make sure your setup works in `tools/practice.py` before you spend one. Your active submission on Gradescope is the one that counts. A run that fails because the grader itself broke does not use up a submission.
+オートグレーダーに提出できるのは**3 回まで**です。Gradescope がこの制限を強制し、4 回目の提出は実行されません。提出ごとに 1 回の実行で採点されるので、提出を使う前に `tools/practice.py` で構成が動くことを確かめてください。Gradescope でアクティブになっている提出が評価の対象です。採点システム自体の不具合で失敗した実行は、提出回数に数えられません。
 
-**Leaderboard.** Gradescope shows whether your run passed and what it cost, under a name you choose. The lowest cost among passing submissions earns bonus points!
+**リーダーボード。** Gradescope には、あなたが選んだ名前で、実行が合格したかどうかとそのコストが表示されます。合格した提出の中で最もコストが低いものにはボーナス点があります!
 
-## Write-up (30 pts)
+## Writeup (30 点)
 
-Fill in `writeup.md`, push it to your repository, and submit the repository link to the **Assignment 6 (Writeup)** assignment on Gradescope. You can resubmit the write-up as often as you like, so submit it after your last graded run and include that run's results. It covers Parts I to III and is graded on the quality of your experiments and reasoning, not on your final number: what you measured, what you changed and why, what happened, and what you would expect to carry over to an unseen incident.
+`writeup.md` を記入してリポジトリに push し、リポジトリのリンクを Gradescope の **Assignment 6 (Writeup)** に提出してください。writeup は何度でも再提出できるので、最後の採点時の実行が終わった後に、その実行の結果を含めて提出してください。writeup は Part I から III までを扱い、最終的な数値ではなく、実験と推論の質で採点されます: 何を測定したか、何をなぜ変えたか、何が起きたか、そしてまだ見ていないインシデントにも何が通用すると考えるか。
 
-## Rules
+## ルール
 
-- A graded run is unattended. No step may wait for a person.
-- Every model call goes through the gateway. Calling a model any other way, or shipping your own API key, is an honor code violation. So is sending the held-out task anywhere outside the container.
-- Do not write the repair or the report yourself. `run.sh` has to get there by running an agent, and a passing run with no model calls is flagged and earns no cost credit. Submissions that carry copies of files from `app/` are reviewed.
-- Staff read submissions and gateway logs.
+- 採点時の実行は人の手を介しません。人を待つ手順があってはいけません。
+- すべてのモデル呼び出しはゲートウェイを経由します。それ以外の方法でモデルを呼び出すことや、自分の API キーを同梱することは、オナーコード違反です。非公開のタスクをコンテナの外に送ることも同様です。
+- 修正やレポートを自分で書かないでください。`run.sh` はエージェントを実行することでそこにたどり着かなければなりません。モデル呼び出しなしで合格した実行はフラグが立てられ、コストの点は与えられません。`app/` のファイルのコピーを含む提出は確認の対象になります。
+- スタッフは提出物とゲートウェイのログを確認します。
 
-## Deliverables
+## 提出物
 
-- **Assignment 6 (Autograder)** (up to 3 submissions): a zip of your `week6/` folder, with your `run.sh` and everything it needs.
-- **Assignment 6 (Writeup)** (unlimited submissions): a link to your repository, with a completed `week6/writeup.md` pushed.
+- **Assignment 6 (Autograder)**(最大 3 回の提出): `week6/` フォルダーの zip。`run.sh` とそれが必要とするすべてを含めること。
+- **Assignment 6 (Writeup)**(提出回数無制限): 記入済みの `week6/writeup.md` を push したリポジトリへのリンク。
 
-## Evaluation Rubric (100 pts total)
+## 評価基準 (合計 100 点)
 
-| Part                  | Points | What earns full credit                                                                   |
-| --------------------- | ------ | ---------------------------------------------------------------------------------------- |
-| Correctness           | 35     | The graded run correctly resolves the held-out incident                                  |
-| Cost                  | 35     | Proportional: from 0 pts at/above the baseline to 35 pts at/below half the baseline cost |
-| Write-up: baseline    | 10     | Baseline run recorded, with an account of where the tokens went                          |
-| Write-up: experiments | 20     | Each change motivated & reported (including failures); reasoning about what transfers    |
+| Part                         | 点数 | 満点の条件                                                                   |
+| ---------------------------- | ---- | ---------------------------------------------------------------------------- |
+| 正しさ                       | 35   | 採点時の実行が非公開のインシデントを正しく解決している                       |
+| コスト                       | 35   | 比例配分: ベースライン以上なら 0 点、ベースラインの半分以下なら 35 点        |
+| Writeup: ベースライン        | 10   | ベースラインの実行が記録され、トークンがどこに使われたかが説明されている     |
+| Writeup: 実験                | 20   | 各変更の動機と結果が(失敗も含めて)報告され、何が通用するかが考察されている |
 
-## SUBMISSION INSTRUCTIONS
+## 提出方法
 
-There are two Gradescope assignments for this week.
+この週の Gradescope の課題は 2 つあります。
 
-1. **Assignment 6 (Autograder): up to 3 submissions.** Zip and upload your `week6/` folder (see Part III). Each submission is graded live with one run on the held-out incident, and you cannot get more than three.
-2. **Assignment 6 (Writeup): unlimited submissions.**
-   1. Make sure you have all changes pushed to your remote repository for grading, including `week6/writeup.md` with your autograder results.
-   2. **Make sure you've added `mihail911`, `isaackann`, and `vdaita` as collaborators on your assignment repository.**
-   3. Submit the link to your repository on Gradescope.
+1. **Assignment 6 (Autograder): 最大 3 回の提出。** `week6/` フォルダーを zip にしてアップロードします(Part III を参照)。各提出は非公開のインシデントでの 1 回の実行でその場で採点され、3 回を超えて提出することはできません。
+2. **Assignment 6 (Writeup): 提出回数無制限。**
+   1. 採点のため、オートグレーダーの結果を記入した `week6/writeup.md` を含むすべての変更を、リモートリポジトリに push してください。
+   2. **課題リポジトリのコラボレーターに `mihail911`、`isaackann`、`vdaita` を追加したことを確認してください。**
+   3. Gradescope でリポジトリへのリンクを提出します。

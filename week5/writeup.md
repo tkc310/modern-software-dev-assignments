@@ -1,27 +1,27 @@
-# Week 5 Write-up
+# Week 5 レポート (Write-up)
 
-**Repos chosen**, and how they differ:
+**選んだリポジトリ**と、その違い:
 
-| Repo | Language | Size | Age / activity |
+| リポジトリ | 言語 | 規模 | 歴史の長さ / 活動状況 |
 |---|---|---|---|
 | TODO | TODO | TODO | TODO |
 | TODO | TODO | TODO | TODO |
 | TODO | TODO | TODO | TODO |
 
 
-## Part I: Report Results
+## Part I: レポートの結果
 
-### Summary
+### 概要
 
-| Repo | Maturity level | Blocking the next level | Pillar scores |
+| リポジトリ | 成熟度レベル | 次のレベルを妨げているもの | 柱ごとのスコア |
 |---|---|---|---|
 | TODO | TODO | TODO | TODO |
 | TODO | TODO | TODO | TODO |
 | TODO | TODO | TODO | TODO |
 
-### Failed criteria by pillar
+### 柱ごとの不合格の基準
 
-| Pillar | Repo 1 | Repo 2 | Repo 3 |
+| 柱 | リポジトリ 1 | リポジトリ 2 | リポジトリ 3 |
 |---|---|---|---|
 | Style & Validation | TODO | TODO | TODO |
 | Build System | TODO | TODO | TODO |
@@ -32,41 +32,41 @@
 | Observability | TODO | TODO | TODO |
 | Security & Governance | TODO | TODO | TODO |
 
-### The report's top remediation suggestions
+### レポートが挙げた優先度の高い改善の提案
 
-| Repo | Suggestions |
+| リポジトリ | 提案 |
 |---|---|
 | TODO | TODO |
 | TODO | TODO |
 | TODO | TODO |
 
-### Raw output
+### 生の出力
 
 ```
 TODO
 ```
 
 
-## Part II: Analysis
+## Part II: 分析
 
-**Which pillars failed most**, and were failures consistent across all three or specific to one?
+**どの柱で最も多く不合格になったか**、そして不合格は 3 つすべてに共通していたか、1 つに固有だったか:
 > TODO
 
-**What explains the pattern?** Which suspects your data supports, and which it cannot distinguish:
+**そのパターンは何で説明できるか。** データが裏付ける容疑者と、区別できない容疑者:
 > TODO
 
-**Cheapest high-leverage fix**, per repo:
+リポジトリごとの**最も安上がりで効果の大きい修正**:
 
-| Repo | The one change | Why this one, over the report's top suggestion |
+| リポジトリ | 変更 1 つ | レポートの最優先の提案ではなくこれを選ぶ理由 |
 |---|---|---|
 | TODO | TODO | TODO |
 | TODO | TODO | TODO |
 | TODO | TODO | TODO |
 
-**Where the framework falls short:**
+**フレームワークの足りないところ:**
 > TODO
 
 
-## Submission
-1. `Command (⌘) + F` for `TODO`. No results means you're done.
-2. Push all changes to your remote repository and submit via Gradescope.
+## 提出
+1. `Command (⌘) + F` で `TODO` を検索します。見つからなければ完了です。
+2. すべての変更をリモートリポジトリに push し、Gradescope から提出します。

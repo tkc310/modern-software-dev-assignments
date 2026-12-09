@@ -1,26 +1,26 @@
-# Week 3: Author a Skill
+# Week 3: スキルを作る
 
-## Assignment Overview
+## 課題の概要
 
-A skill is where a repeatable procedure lives: the checklist you would otherwise paste into chat every time. This week you will author one, point it at a real open-source repo, and find out whether it fires when it should and holds up when it runs.
+スキルは、繰り返し行う手順の置き場所です。放っておけば毎回チャットに貼り付けることになるチェックリストのようなものです。今週は、スキルを 1 つ作り、実在するオープンソースのリポジトリに対して使い、発動すべきときに発動するか、実行したときに持ちこたえるかを確かめます。
 
-### Learning Goals
+### 学習目標
 
-- **Identify** a workflow worth encoding rather than re-explaining.
-- **Author** a skill whose description triggers reliably and whose body encodes judgment, not just steps.
-- **Validate** that it fires when it should and holds up when it runs.
+- 毎回説明し直すのではなく、手順として残す価値のあるワークフローを**見つける**。
+- 説明文が確実に発動のきっかけとなり、本文が単なる手順ではなく判断基準を表すスキルを**作る**。
+- 発動すべきときに発動し、実行したときに持ちこたえることを**検証する**。
 
-## Materials
+## 資料
 
-- **[agentskills.io](https://agentskills.io)**: the open standard, which most agents now support.
-- **[Claude Code skills docs](https://code.claude.com/docs/en/skills)**: one implementation, useful for file layout and frontmatter.
-- **[Sample skills](https://github.com/mattpocock/skills)**: read a few before writing yours.
+- **[agentskills.io](https://agentskills.io)**: オープンな標準規格で、今ではほとんどのエージェントが対応しています。
+- **[Claude Code skills docs](https://code.claude.com/docs/en/skills)**: 実装の 1 つで、ファイル構成や frontmatter の参考になります。
+- **[Sample skills](https://github.com/mattpocock/skills)**: 自分のスキルを書く前にいくつか読んでください。
 
-## Repositories
+## リポジトリ
 
-Pick one to target, or use your own.
+対象を 1 つ選ぶか、自分のリポジトリを使ってください。
 
-| Repo |
+| リポジトリ |
 |---|
 | [bigskysoftware/htmx](https://github.com/bigskysoftware/htmx) |
 | [iamkun/dayjs](https://github.com/iamkun/dayjs) |
@@ -32,55 +32,55 @@ Pick one to target, or use your own.
 | [vuejs/vue](https://github.com/vuejs/vue) |
 | [react/react](https://github.com/react/react) |
 
-## Part I: Pick the Workflow (15 pts)
+## Part I: ワークフローを選ぶ (15 点)
 
-Choose something you would run **more than once**, with at least one real decision point in it. A single fixed command is a shell alias, not a skill.
+**2 回以上**実行するもので、本当に判断が必要な分岐点を少なくとも 1 つ含むものを選んでください。決まったコマンドを 1 つ実行するだけなら、それはスキルではなくシェルのエイリアスです。
 
-Ideas, if you'd rather not invent one:
+自分で考えたくない場合のアイデア:
 
-| Skill | What it does |
+| スキル | 何をするか |
 |---|---|
-| Issue to implementation plan | Read an issue, inspect the relevant code, surface ambiguities, produce a step-by-step plan |
-| PR review | Review a diff against a fixed rubric, citing exact files and lines, separating blockers from suggestions |
-| Bug reproduction | Build the smallest reproduction, form hypotheses, run targeted tests, and only then propose a fix |
-| Test writer | Decide what behaviors need tests, match the repo's conventions, write them, run them |
-| Repo onboarding | Given a task like "add authentication," orient a new developer: architecture, commands, likely change points |
-| Codebase migration | Encode detection rules and safe transformation steps for something like Pydantic v1 to v2 |
-| Dependency upgrade | Read the changelog, identify breaking changes, apply them, verify |
-| Screenshot to implementation | Implement a UI from a screenshot using the repo's existing components, then verify visually |
-| Performance investigation | Establish a baseline, profile before changing anything, make one targeted fix, compare |
-| Security review | Inspect new code for one focused category, requiring evidence rather than speculative warnings |
+| Issue から実装計画へ | Issue を読み、関係するコードを調べ、曖昧な点を洗い出し、段階的な計画を作る |
+| PR レビュー | 決まった評価基準に沿って差分をレビューし、ファイルと行を正確に引用して、必須の修正と提案を分ける |
+| バグの再現 | 最小の再現手順を作り、仮説を立て、対象を絞ったテストを実行し、そのうえで初めて修正を提案する |
+| テストの作成 | どの振る舞いにテストが必要かを判断し、リポジトリの慣習に合わせて書き、実行する |
+| リポジトリへのオンボーディング | 「認証を追加する」のようなタスクを受けて、新しい開発者にアーキテクチャ、コマンド、変更が入りそうな箇所を案内する |
+| コードベースの移行 | Pydantic v1 から v2 のような移行について、検出のルールと安全な変換手順を表す |
+| 依存関係のアップグレード | 変更履歴を読み、破壊的変更を特定し、適用して、検証する |
+| スクリーンショットから実装 | リポジトリの既存コンポーネントを使ってスクリーンショットの UI を実装し、見た目で検証する |
+| パフォーマンス調査 | 基準値を取り、何かを変える前にプロファイルし、狙いを絞った修正を 1 つ行い、比較する |
+| セキュリティレビュー | 新しいコードを特定の 1 分類に絞って調べ、推測による警告ではなく根拠を求める |
 
-Run it manually once first. You cannot encode a procedure you have not done.
+まずは一度、手作業で実行してみてください。自分でやったことのない手順は書き表せません。
 
-## Part II: Author the Skill (60 pts)
+## Part II: スキルを作る (60 点)
 
-Write a `SKILL.md` following the Agent Skills standard, placed wherever your agent discovers skills. Claude Code, Cursor, and others all read the same format; check your agent's docs for the directory it looks in. What earns credit:
+Agent Skills の標準規格に従って `SKILL.md` を書き、エージェントがスキルを探す場所に置きます。Claude Code、Cursor などはどれも同じ形式を読みます。どのディレクトリを見に行くかは、使っているエージェントのドキュメントで確認してください。点になるのは以下です:
 
-- **A description that triggers.** It has to say what the skill does *and when to use it*, in the words someone would actually type. Most skills fail by never firing.
-- **Judgment, not just steps.** Say how to decide when the situation is ambiguous, and what not to do. A restatement of the tool documentation teaches nothing.
-- **Exact commands** for the deterministic parts.
-- **A lean body.** The body loads into context whenever the skill fires, so push long reference material into supporting files in the skill directory and reference them, rather than inlining everything.
+- **発動する説明文。** スキルが何をするか*と、いつ使うか*を、実際に人が入力しそうな言葉で書く必要があります。ほとんどのスキルは、一度も発動しないことで失敗します。
+- **手順だけでなく判断を。** 状況が曖昧なときにどう決めるか、何をしてはいけないかを書きます。ツールのドキュメントを言い直しても何も教えたことになりません。
+- 決まりきった部分には**正確なコマンド**を。
+- **簡潔な本文。** 本文はスキルが発動するたびにコンテキストに読み込まれます。長い参考資料はすべてを本文に書かず、スキルのディレクトリ内の補助ファイルに移して参照してください。
 
-## Part III: Test It (25 pts)
+## Part III: テストする (25 点)
 
-- **Triggering**: three prompts that should fire it, and one near-miss that should *not*. Report what actually happened. If the near-miss fired it, your description is too broad.
-- **Running**: use it end to end on your chosen repo and show the result.
+- **発動**: 発動すべきプロンプトを 3 つと、発動*すべきでない*ニアミスのプロンプトを 1 つ。実際に何が起きたかを報告してください。ニアミスで発動したなら、説明文の範囲が広すぎます。
+- **実行**: 選んだリポジトリでエンドツーエンドに使い、その結果を示してください。
 
-## Deliverables
+## 提出物
 
-In `week3/`: your skill directory (`SKILL.md` plus any supporting files) and a completed `writeup.md`.
+`week3/` に: スキルのディレクトリ(`SKILL.md` と補助ファイル)と、記入済みの `writeup.md`。
 
-## Evaluation Rubric (100 pts total)
+## 評価基準 (合計 100 点)
 
-| Part | Points | What earns full credit |
+| Part | 点数 | 満点の条件 |
 |---|---|---|
-| I. The workflow | 15 | Genuinely repeatable, has a real decision point, run manually first |
-| II. The skill | 60 | Description that triggers, encoded judgment, exact commands, lean body with supporting files where warranted |
-| III. Testing | 25 | Trigger tests including a near-miss, plus an end-to-end run |
+| I. ワークフロー | 15 | 本当に繰り返し使え、実際の判断の分岐点があり、最初に手作業で実行している |
+| II. スキル | 60 | 発動する説明文、書き表された判断、正確なコマンド、必要に応じて補助ファイルに分けた簡潔な本文 |
+| III. テスト | 25 | ニアミスを含む発動テストと、エンドツーエンドの実行 |
 
-## SUBMISSION INSTRUCTIONS
+## 提出方法
 
-1. Make sure you have all changes pushed to your remote repository for grading.
-2. **Make sure you've added `mihail911`, `isaackann`, and `vdaita` as collaborators on your assignment repository.**
-3. Submit via Gradescope.
+1. 採点のため、すべての変更をリモートリポジトリに push してください。
+2. **課題リポジトリのコラボレーターに `mihail911`、`isaackann`、`vdaita` を追加したことを確認してください。**
+3. Gradescope から提出します。

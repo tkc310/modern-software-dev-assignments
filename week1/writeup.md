@@ -1,8 +1,8 @@
-# Week 1 Write-up
+# Week 1 レポート (Write-up)
 
-## Part I: Capture
+## Part I: キャプチャ
 
-**Setup** (enough for a reader to reproduce your capture):
+**セットアップ**(読み手があなたのキャプチャを再現できる程度に):
 ```
 claude --version:  TODO
 mitmproxy version: TODO
@@ -10,113 +10,113 @@ proxy command:     TODO
 settings file:     TODO (path + env block)
 ```
 
-**The session.** What task, against what repo, and how many `POST /v1/messages` requests did it produce?
+**セッション。** どのリポジトリで、どんなタスクを行い、`POST /v1/messages` のリクエストは何件発生したか。
 > TODO
 
-| Requirement | Evidence |
+| 要件 | 根拠 |
 |---|---|
-| Touched ≥ 2 files | TODO |
-| Failed at least once | TODO |
-| Long enough to plan | TODO |
-| Your own repo | TODO |
+| 2 つ以上のファイルに手を入れた | TODO |
+| 少なくとも 1 回失敗した | TODO |
+| 計画を立てるのに十分な長さ | TODO |
+| 自分のリポジトリ | TODO |
 
-**What you redacted** from the excerpts quoted below, and why:
+以下に引用する抜粋から**伏せ字にしたもの**と、その理由:
 > TODO
 
 
-## Part II: System Prompt Annotation
+## Part II: システムプロンプトの注釈
 
-**a. Structure.** Major sections in order, one line each on what it does, and why this order.
+**a. 構成。** 主なセクションを順に挙げ、それぞれの役割を 1 行ずつ。そしてなぜこの順序なのか。
 > TODO
 
-**b. Tone and verbosity.** Quote the controlling instructions, then say what failure mode they defend against.
+**b. トーンと冗長さ。** 制御している指示を引用し、それがどんな失敗パターンを防いでいるかを書く。
 ```
 TODO
 ```
 > TODO
 
-**c. When not to act.** Quote the destructive-operation gates, scope limits, or refusal conditions, and what each buys.
+**c. 行動すべきでないとき。** 破壊的な操作のゲート、スコープの制限、拒否の条件を引用し、それぞれが何をもたらすかを書く。
 ```
 TODO
 ```
 > TODO
 
-**d. Environment context.** What the agent is told about machine/repo/session, and where it lives in the request (`system` field or a `role: "system"` message).
+**d. 環境のコンテキスト。** エージェントがマシン・リポジトリ・セッションについて何を伝えられているか、そしてそれがリクエストのどこにあるか(`system` フィールドか `role: "system"` のメッセージか)。
 > TODO
 
-**e. `<system-reminder>`.** Where they appear (cite an example), two distinct purposes you can evidence, and why they are injected mid-conversation rather than stated once.
+**e. `<system-reminder>`。** どこに現れるか(例を引用)、根拠を示せる 2 つの異なる目的、そして一度述べるのではなく会話の途中で差し込まれる理由。
 ```
 TODO
 ```
 > TODO
 
 
-## Part III: Tool Design Annotation
+## Part III: ツール設計の注釈
 
-**Inventory.** Did the set change across requests? If so, what triggered it?
+**一覧。** リクエストをまたいでツールセットは変化したか。変化した場合、そのきっかけは何か。
 
-| Built-in | MCP | Deferred | **Total** | Changed mid-session? |
+| 組み込み | MCP | 遅延読み込み | **合計** | セッション途中で変化したか |
 |---|---|---|---|---|
 | TODO | TODO | TODO | **TODO** | TODO |
 
-**Two tools.** Pick tools that differ from each other.
+**2 つのツール。** 互いに性質の異なるツールを選ぶこと。
 
-| | Tool 1 | Tool 2 |
+| | ツール 1 | ツール 2 |
 |---|---|---|
-| Name | TODO | TODO |
-| Key schema fields | TODO | TODO |
-| Required vs. optional vs. not exposed, and why | TODO | TODO |
-| Description is defending against… (quote + the wrong behavior) | TODO | TODO |
-| Deliberately does *not* do… and what that implies | TODO | TODO |
+| 名前 | TODO | TODO |
+| 主なスキーマのフィールド | TODO | TODO |
+| 必須・任意・非公開とその理由 | TODO | TODO |
+| 説明文が防ごうとしているもの(引用 + 誤った振る舞い) | TODO | TODO |
+| あえて*しない*こと、そしてそれが示唆すること | TODO | TODO |
 
-Why these two?
+なぜこの 2 つを選んだのか?
 > TODO
 
 
-## Part IV: Behavioral Analysis
+## Part IV: 振る舞いの分析
 
-**Every answer must be labeled `[OBSERVED]` or `[INFERRED]` and cite its evidence. Unlabeled answers earn no credit.**
+**どの回答にも `[OBSERVED]` か `[INFERRED]` のラベルを付け、根拠を引用すること。ラベルのない回答には点が付きません。**
 
-**a. Error recovery**: `TODO: label` · evidence: `TODO`
+**a. エラーからの回復**: `TODO: label` · 根拠: `TODO`
 
-What the agent saw, verbatim:
+エージェントが見たもの(逐語的に):
 ```
 TODO
 ```
-What it tried next, and turns to recover:
+次に何を試したか、回復までのターン数:
 > TODO
 
-**b. Planning**: `TODO: label` · evidence: `TODO`
+**b. 計画**: `TODO: label` · 根拠: `TODO`
 > TODO
 
-**c. Plans and task state**: `TODO: label` · evidence: `TODO` \
-How does one get created and advanced? What does the model see about task state each turn, and where does it live in the request:
+**c. 計画とタスクの状態**: `TODO: label` · 根拠: `TODO` \
+計画はどのように作られ、どう進められるのか。モデルは毎ターン、タスクの状態について何を見ていて、それはリクエストのどこにあるのか:
 > TODO
 
-**d. Subagents**: `TODO: label` · evidence: `TODO` \
-When the agent delegates, what the subagent is told, and what comes back:
+**d. サブエージェント**: `TODO: label` · 根拠: `TODO` \
+エージェントが委任するとき、サブエージェントに何が伝えられ、何が返ってくるか:
 > TODO
 
-**e. Context management**: `TODO: label` · evidence: `TODO` \
-What changed in the payloads as the session grew:
+**e. コンテキスト管理**: `TODO: label` · 根拠: `TODO` \
+セッションが長くなるにつれてペイロードの何が変わったか:
 > TODO
 
 
-## Part V: Reflection
+## Part V: 振り返り
 
-**Two decisions you would copy**, and the problem each solves:
+**真似したい判断を 2 つ**と、それぞれが解決している問題:
 1. TODO
 2. TODO
 
-**One you would make differently** (engage with why it might be there):
+**自分なら変える判断を 1 つ**(なぜそうなっているのかにも向き合うこと):
 > TODO
 
-**One thing the trace changed** about how you will steer a coding agent:
+**トレースを見て変わったこと**を 1 つ、コーディングエージェントの導き方について:
 > TODO
 
 
-## Submission
-1. `Command (⌘) + F` for `TODO`. No results means you're done.
-2. Confirm no credentials or `x-api-key` headers made it into your quoted excerpts.
-3. Push all changes to your remote repository and submit via Gradescope.
-4. Don't forget to remove `ANTHROPIC_BASE_URL` from your repo's `.claude/settings.json`!
+## 提出
+1. `Command (⌘) + F` で `TODO` を検索します。見つからなければ完了です。
+2. 引用した抜粋に認証情報や `x-api-key` ヘッダーが含まれていないことを確認します。
+3. すべての変更をリモートリポジトリに push し、Gradescope から提出します。
+4. リポジトリの `.claude/settings.json` から `ANTHROPIC_BASE_URL` を削除するのを忘れないでください!

@@ -1,74 +1,74 @@
-# Week 2 Write-up
+# Week 2 レポート (Write-up)
 
-## Part I: The Server
+## Part I: サーバー
 
-**API chosen**, and why:
+**選んだ API** とその理由:
 > TODO
 
-**How to run it** (one command):
+**実行方法**(コマンド 1 つ):
 ```
 TODO
 ```
 
-| Tool | What it does | Read/Write | Composes with |
+| ツール | 何をするか | 読み取り/書き込み | 組み合わせる相手 |
 |---|---|---|---|
 | TODO | TODO | TODO | TODO |
 | TODO | TODO | TODO | TODO |
 | TODO | TODO | TODO | TODO |
 
 
-## Part II: Agent Ergonomics
+## Part II: エージェントにとっての使いやすさ
 
-For each, point at the code (`file:line`) and say what it buys.
+それぞれについて、コード上の場所(`file:line`)を示し、何が得られるかを書くこと。
 
-| Decision | Where | Why |
+| 判断 | 場所 | 理由 |
 |---|---|---|
-| Schema-level constraint | TODO | TODO |
-| Output shaping (fields kept vs. dropped) | TODO | TODO |
-| Structured errors (retry vs. don't-retry) | TODO | TODO |
-| Docstring that chains tools together | TODO | TODO |
-| Brake on the write tool | TODO | TODO |
+| スキーマレベルの制約 | TODO | TODO |
+| 出力の整形(残したフィールドと削ったフィールド) | TODO | TODO |
+| 構造化されたエラー(リトライする/しない) | TODO | TODO |
+| ツール同士をつなぐ docstring | TODO | TODO |
+| 書き込みツールのブレーキ | TODO | TODO |
 
-**One thing you changed after watching the agent misuse a tool:**
+**エージェントがツールを誤用するのを見て変えたこと**を 1 つ:
 > TODO
 
 
 ## Part III: OAuth
 
-**Flow**: how a token is obtained, cached, and refreshed:
+**フロー**: トークンをどう取得し、キャッシュし、更新するか:
 > TODO
 
-**Scopes requested**, and why each is necessary:
+**要求したスコープ**と、それぞれが必要な理由:
 > TODO
 
-**Secrets**: what's in env, what's gitignored:
+**秘密情報**: 何を環境変数に置き、何を gitignore しているか:
 > TODO
 
-**Token dies mid-session**: what the agent sees:
+**セッションの途中でトークンが無効になったとき**: エージェントに何が見えるか:
 > TODO
 
 
-## Part IV: Integration
+## Part IV: 統合
 
-**Registration config** (`.mcp.json.example`) and the client you used:
+**登録用の設定**(`.mcp.json.example`)と使ったクライアント:
 > TODO
 
-**End-to-end transcript**: the prompt, the tools that fired with their arguments, the result:
+**エンドツーエンドのやりとり**: プロンプト、呼ばれたツールとその引数、結果:
 ```
 TODO
 ```
 
-**A failure, handled**: what you provoked, what the agent saw, what it did next:
+**扱えた失敗**: 何を起こし、エージェントに何が見え、次に何をしたか:
 ```
 TODO
 ```
 
-**Protocol-level test**: what it covers and how to run it:
+**プロトコルレベルのテスト**: 何を確かめるテストで、どう実行するか:
 > TODO
 
 
-## Submission
-1. `Command (⌘) + F` for `TODO`. No results means you're done.
-2. Confirm no tokens, client secrets, cached token file, or real `.mcp.json` are committed.
-3. Push all changes to your remote repository and submit via Gradescope.
-4. Clean up (optional): remove the server from your agent config, delete your cached token, and revoke the OAuth app's access.
+## 提出
+1. `Command (⌘) + F` で `TODO` を検索します。見つからなければ完了です。
+2. トークン、クライアントシークレット、キャッシュしたトークンファイル、本物の `.mcp.json` がコミットされていないことを確認します。
+3. すべての変更をリモートリポジトリに push し、Gradescope から提出します。
+4. 後片付け(任意): エージェントの設定からサーバーを削除し、キャッシュしたトークンを削除し、OAuth アプリのアクセスを取り消します。
