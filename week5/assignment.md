@@ -1,65 +1,65 @@
-# Week 5: Agent-Readiness Report
+# Week 5: エージェント対応度レポート
 
-## Assignment Overview
+## 課題の概要
 
-Run Factory's agent-readiness report on three open-source repos, record what it found, then explain the pattern. Generating a report is one command per repo. The work is in **reading three of them side by side** and saying something defensible about where repos fall short.
+Factory のエージェント対応度(agent-readiness)レポートを 3 つのオープンソースリポジトリに対して実行し、結果を記録して、そこに見られるパターンを説明します。レポートの生成はリポジトリごとにコマンド 1 つです。本当の作業は、**3 つのレポートを並べて読み**、リポジトリがどこで不足しているかについて、根拠を持って言えることを述べるところにあります。
 
-### Learning Goals
+### 学習目標
 
-- **Assess** unfamiliar repos against a standard readiness framework.
-- **Compare** results across repos to separate the general from the specific.
-- **Generalize** from three data points to a claim you can defend.
+- なじみのないリポジトリを、標準的な対応度のフレームワークに照らして**評価する**。
+- リポジトリ間で結果を**比較**し、一般的な傾向と個別の事情を切り分ける。
+- 3 つのデータ点から、根拠を示せる主張へと**一般化する**。
 
-## Materials
+## 資料
 
-- **[Agent Readiness, Factory](https://factory.ai/news/agent-readiness)**: the framework, its eight pillars (Style & Validation, Build System, Testing, Documentation, Dev Environment, Code Quality, Observability, Security & Governance), and its five maturity levels.
-- **[Droid](https://factory.ai/)**: Factory's CLI, which is how you generate the report.
+- **[Agent Readiness, Factory](https://factory.ai/news/agent-readiness)**: フレームワーク、その 8 つの柱(Style & Validation、Build System、Testing、Documentation、Dev Environment、Code Quality、Observability、Security & Governance)、そして 5 段階の成熟度レベル。
+- **[Droid](https://factory.ai/)**: Factory の CLI で、これを使ってレポートを生成します。
 
-## Repositories
+## リポジトリ
 
-Pick **three** from the week 4 list, or your own. Choose repos that differ in language, size, and age, or your analysis in Part II will have nothing to work with.
+week 4 のリストから**3 つ**選ぶか、自分で選んでください。言語、規模、歴史の長さが異なるリポジトリを選ばないと、Part II の分析で扱える材料がなくなります。
 
-## Setup
+## セットアップ
 
-**Prerequisite: Droid CLI.** See the [Droid quickstart guide](https://docs.factory.ai/cli/getting-started/quickstart) for the install command.
+**前提条件: Droid CLI。** インストールコマンドは [Droid quickstart guide](https://docs.factory.ai/cli/getting-started/quickstart) を参照してください。
 
-## Part I: Run the Reports (40 pts)
+## Part I: レポートを実行する (40 点)
 
-Clone each repo, then run `/readiness-report` in Droid from the repo root. It scores 60+ criteria across the eight pillars automatically and returns a maturity level, a per-criterion pass/fail breakdown, and remediation suggestions.
+各リポジトリをクローンし、リポジトリのルートで Droid の `/readiness-report` を実行します。8 つの柱にわたる 60 以上の基準を自動で採点し、成熟度レベル、基準ごとの合否の内訳、改善の提案を返します。
 
-Record for each repo:
+リポジトリごとに以下を記録してください:
 
-- Maturity level, and which criteria are blocking the next one.
-- Per-pillar scores.
-- The failed criteria, grouped by pillar.
-- The report's own top remediation suggestions.
+- 成熟度レベルと、次のレベルへの到達を妨げている基準。
+- 柱ごとのスコア。
+- 不合格だった基準を、柱ごとにまとめたもの。
+- レポート自身が挙げる、優先度の高い改善の提案。
 
-Include the raw output too, but the point is the summary: three reports in a comparable format is what makes Part II possible.
+生の出力も含めてください。ただし重要なのは要約です。3 つのレポートが比較できる形式で揃っていることが、Part II を可能にします。
 
-## Part II: Where Repos Fall Short (60 pts)
+## Part II: リポジトリはどこで不足しているか (60 点)
 
-The analysis. Answer from your data:
+分析です。自分のデータから答えてください:
 
-- **Which pillars failed most**, and were the failures consistent across all three repos or specific to one?
-- **What explains the pattern?** Test the obvious suspects (age, language, size, single-maintainer vs. corporate-backed) and say what your three repos can and cannot support.
-- **The cheapest high-leverage fix.** For each repo, the one change that would most improve an agent's odds, and why that one over the report's own top suggestion.
-- **Where the framework falls short.** A pillar that mattered less than its weight suggests, a criterion that doesn't fit the kind of repo you scored, or something it misses that clearly affects agents.
+- **どの柱で最も多く不合格になったか**、そしてその不合格は 3 つのリポジトリすべてに共通していたか、1 つに固有だったか。
+- **そのパターンは何で説明できるか。** わかりやすい容疑者(歴史の長さ、言語、規模、個人メンテナーか企業の支援があるか)を検証し、自分の 3 つのリポジトリで何を裏付けられて何を裏付けられないかを述べてください。
+- **最も安上がりで効果の大きい修正。** リポジトリごとに、エージェントがうまくいく見込みを最も高める変更を 1 つ挙げ、なぜレポート自身の最優先の提案ではなくそれなのかを説明してください。
+- **フレームワークの足りないところ。** 重みのわりに重要でなかった柱、採点したリポジトリの種類に合わない基準、あるいはエージェントに明らかに影響するのに見落としているもの。
 
-Three repos is a small sample. Scope your claims to what it supports.
+3 つのリポジトリは小さなサンプルです。主張はサンプルが裏付けられる範囲にとどめてください。
 
-## Deliverables
+## 提出物
 
-In `week5/`: a completed `writeup.md` with your recorded results and analysis, including the raw report output for each repo.
+`week5/` に: 記録した結果と分析を含む記入済みの `writeup.md`。各リポジトリのレポートの生の出力も含めること。
 
-## Evaluation Rubric (100 pts total)
+## 評価基準 (合計 100 点)
 
-| Part | Points | What earns full credit |
+| Part | 点数 | 満点の条件 |
 |---|---|---|
-| I. Reports | 40 | Three repos scored, results recorded completely and in a comparable format |
-| II. Analysis | 60 | Pattern identified and explained from the data; per-repo fix justified; framework critiqued; claims scoped to the sample |
+| I. レポート | 40 | 3 つのリポジトリを採点し、結果を漏れなく比較可能な形式で記録している |
+| II. 分析 | 60 | データからパターンを見つけて説明し、リポジトリごとの修正の理由を示し、フレームワークを批評し、主張をサンプルの範囲にとどめている |
 
-## SUBMISSION INSTRUCTIONS
+## 提出方法
 
-1. Make sure you have all changes pushed to your remote repository for grading.
-2. **Make sure you've added `mihail911`, `isaackann`, and `vdaita` as collaborators on your assignment repository.**
-3. Submit via Gradescope.
+1. 採点のため、すべての変更をリモートリポジトリに push してください。
+2. **課題リポジトリのコラボレーターに `mihail911`、`isaackann`、`vdaita` を追加したことを確認してください。**
+3. Gradescope から提出します。

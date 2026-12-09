@@ -1,59 +1,59 @@
-# Week 3 Write-up
+# Week 3 レポート (Write-up)
 
-**Skill name**, and the repo you targeted:
+**スキル名**と対象にしたリポジトリ:
 > TODO
 
 
-## Part I: The Workflow
+## Part I: ワークフロー
 
-**What the workflow is**, and why it's worth encoding:
+**ワークフローの内容**と、手順として残す価値がある理由:
 > TODO
 
-**The decision point** in it (what the agent has to judge, not just execute):
+その中の**判断の分岐点**(エージェントが単に実行するだけでなく判断しなければならないこと):
 > TODO
 
-**What you learned running it manually** that you would not have guessed:
+**手作業で実行してわかったこと**のうち、予想していなかったもの:
 > TODO
 
 
-## Part II: The Skill
+## Part II: スキル
 
-**Your description**, verbatim:
+**説明文**(そのまま):
 ```
 TODO
 ```
 
-**Why it's worded that way** (what a user would type to trigger it):
+**その言い回しにした理由**(ユーザーが発動のために入力しそうな言葉):
 > TODO
 
-**Judgment encoded in the body** (what it says to do when things are ambiguous, and what not to do):
+**本文に書き表した判断**(曖昧なときにどうするか、何をしてはいけないか):
 > TODO
 
-**Supporting files**, if any, and why they aren't inline:
+**補助ファイル**があればそれと、本文に含めなかった理由:
 
-| File | Contents | Why it's separate |
+| ファイル | 内容 | 分けた理由 |
 |---|---|---|
 | TODO | TODO | TODO |
 
 
-## Part III: Testing
+## Part III: テスト
 
-**Triggering:**
+**発動:**
 
-| Prompt | Should fire? | Did it? |
+| プロンプト | 発動すべきか | 発動したか |
 |---|---|---|
-| TODO | Yes | TODO |
-| TODO | Yes | TODO |
-| TODO | Yes | TODO |
-| TODO | No (near-miss) | TODO |
+| TODO | はい | TODO |
+| TODO | はい | TODO |
+| TODO | はい | TODO |
+| TODO | いいえ(ニアミス) | TODO |
 
-**End-to-end run** on your repo, and the result:
+自分のリポジトリでの**エンドツーエンドの実行**とその結果:
 ```
 TODO
 ```
 
 
-## Submission
-1. `Command (⌘) + F` for `TODO`. No results means you're done.
-2. Confirm the skill directory itself is committed under `week3/`.
-3. Push all changes to your remote repository and submit via Gradescope.
+## 提出
+1. `Command (⌘) + F` で `TODO` を検索します。見つからなければ完了です。
+2. スキルのディレクトリ自体が `week3/` の下にコミットされていることを確認します。
+3. すべての変更をリモートリポジトリに push し、Gradescope から提出します。

@@ -1,47 +1,47 @@
-# Week 4 Write-up
+# Week 4 レポート (Write-up)
 
-**Repo chosen** and link to your fork:
+**選んだリポジトリ**とフォークへのリンク:
 > TODO
 
-**File you wrote** (`AGENTS.md` or `CLAUDE.md`):
+**書いたファイル**(`AGENTS.md` か `CLAUDE.md`):
 > TODO
 
 
-## Part I: Exploration
+## Part I: 調査
 
-| | Finding |
+| | わかったこと |
 |---|---|
-| Build / run | TODO |
-| Test | TODO |
-| Lint / format | TODO |
-| Key directories and entry points | TODO |
-| Unstated conventions | TODO |
-| Off-limits (generated, vendored) | TODO |
+| ビルド / 実行 | TODO |
+| テスト | TODO |
+| lint / フォーマット | TODO |
+| 主なディレクトリとエントリーポイント | TODO |
+| 明文化されていない慣習 | TODO |
+| 手を付けてはいけないもの(自動生成、vendored) | TODO |
 
-**How you figured it out**: what you asked the agent, what you had to read yourself:
+**どうやって調べたか**: エージェントに何を尋ね、何を自分で読む必要があったか:
 > TODO
 
 
-## Part II: The File
+## Part II: ファイル
 
-**Anything you deliberately left out**, and why:
+**あえて書かなかったこと**とその理由:
 > TODO
 
-**The hardest call** on what to include:
+何を含めるかで**一番迷ったこと**:
 > TODO
 
 
-## Part III: Trying It Out
+## Part III: 試用
 
-| # | Task | Did the agent use your commands and conventions? |
+| # | タスク | エージェントはあなたのコマンドと慣習を使ったか |
 |---|---|---|
 | 1 | TODO | TODO |
 | 2 | TODO | TODO |
 
-**One thing you'd change** about the file after watching it get used:
+使われる様子を見て**ファイルについて変えたいこと**を 1 つ:
 > TODO
 
 
-## Submission
-1. `Command (⌘) + F` for `TODO`. No results means you're done.
-2. Push all changes to your remote repository and submit via Gradescope.
+## 提出
+1. `Command (⌘) + F` で `TODO` を検索します。見つからなければ完了です。
+2. すべての変更をリモートリポジトリに push し、Gradescope から提出します。

@@ -1,24 +1,24 @@
-# Week 4: Make a Messy Repo Agent-Ready
+# Week 4: 散らかったリポジトリをエージェント対応にする
 
-## Assignment Overview
+## 課題の概要
 
-Pick an unfamiliar open-source repo and write the agent configuration file it's missing: an `AGENTS.md` or a `CLAUDE.md`, your choice. The point is practicing the **structure and content** of a good one: what belongs in it, what doesn't, and how specific it has to be to actually be useful.
+なじみのないオープンソースのリポジトリを選び、そこに欠けているエージェント用の設定ファイルを書きます。`AGENTS.md` と `CLAUDE.md` のどちらでも構いません。狙いは、良い設定ファイルの**構成と内容**を練習することです。何を書くべきで何を書かないべきか、そして実際に役立つにはどこまで具体的である必要があるか。
 
-### Learning Goals
+### 学習目標
 
-- **Orient** in an unfamiliar codebase well enough to describe it accurately.
-- **Encode** that knowledge as durable, executable repo context.
-- **Judge** what belongs in an agent config file and what is noise.
+- なじみのないコードベースを、正確に説明できる程度に**把握する**。
+- その知識を、長く使えて実行可能なリポジトリのコンテキストとして**書き表す**。
+- エージェントの設定ファイルに何を書くべきで、何が雑音かを**判断する**。
 
-## Materials
+## 資料
 
 - **[AGENTS.md format](https://agents.md/)**
 - **[Writing a Good CLAUDE.md](https://www.hlyr.dev/blog/writing-a-good-claude-md)**
 - **[Claude Code best practices](https://code.claude.com/docs/en/best-practices)**
 
-## Sample Repositories
+## サンプルリポジトリ
 
-| Repo |
+| リポジトリ |
 |---|
 | [bigskysoftware/htmx](https://github.com/bigskysoftware/htmx) |
 | [iamkun/dayjs](https://github.com/iamkun/dayjs) |
@@ -30,51 +30,51 @@ Pick an unfamiliar open-source repo and write the agent configuration file it's 
 | [vuejs/vue](https://github.com/vuejs/vue) |
 | [react/react](https://github.com/react/react) |
 
-You may use your own instead, as long as it's a repo you did **not** write.
+自分が書いた**ものでない**リポジトリであれば、自分で選んだものを使っても構いません。
 
-## Part I: Explore the Repo (20 pts)
+## Part I: リポジトリを調べる (20 点)
 
-Fork it, then find out how it actually works:
+フォークしてから、実際にどう動いているかを調べます:
 
-- How is it built, tested, linted, and run? Get the **exact** commands.
-- What are the major directories and entry points?
-- What conventions does the code follow that nothing states out loud?
-- What's generated, vendored, or otherwise off-limits to hand-editing?
+- どうやってビルド、テスト、lint、実行するのか。**正確な**コマンドを把握すること。
+- 主なディレクトリとエントリーポイントは何か。
+- 明文化されていないが、コードが従っている慣習は何か。
+- 自動生成されたもの、外部から取り込んだもの(vendored)、その他手で編集してはいけないものは何か。
 
-Use an agent to help you explore. That's the fastest way to do it.
+調べるときはエージェントを使ってください。それが一番速い方法です。
 
-## Part II: Write the File (55 pts)
+## Part II: ファイルを書く (55 点)
 
-Write `AGENTS.md` or `CLAUDE.md` at the root of your fork. Cover at least:
+フォークのルートに `AGENTS.md` か `CLAUDE.md` を書きます。少なくとも以下を扱ってください:
 
-- **What the project is**: a couple of sentences, so the agent knows the domain.
-- **Architecture**: key directories, entry points, how the pieces relate.
-- **Commands**: build, test, lint, run. Exact and copy-pasteable: `pixi run pytest tests/`, not "run the tests."
-- **Conventions**: the testing idiom, style rules, naming patterns the repo actually uses.
-- **Guardrails**: what not to touch, and the wrong-but-plausible command or directory worth warning about.
+- **プロジェクトの概要**: エージェントがドメインを理解できるよう、2 文程度で。
+- **アーキテクチャ**: 主要なディレクトリ、エントリーポイント、各部分の関係。
+- **コマンド**: ビルド、テスト、lint、実行。正確で、そのままコピー&ペーストできること。「テストを実行する」ではなく `pixi run pytest tests/` のように。
+- **慣習**: リポジトリで実際に使われているテストの書き方、スタイルのルール、命名パターン。
+- **ガードレール**: 触ってはいけないもの、そして注意を促す価値のある、間違っているがもっともらしく見えるコマンドやディレクトリ。
 
-The quality bar: every line should be **specific to this repo**. Generic advice a competent model already follows is padding, and so is restating the README. The file loads into every context, so length is a cost. Keep it around a page.
+品質の基準: どの行も**このリポジトリに固有**であること。有能なモデルならすでに従っている一般的な助言は水増しで、README の言い直しも同じです。このファイルはすべてのコンテキストに読み込まれるので、長さはコストになります。1 ページ程度に収めてください。
 
-## Part III: Try It Out (25 pts)
+## Part III: 試してみる (25 点)
 
-Run two small tasks against the repo with your file in place, something like running the test suite and making a small change.
+ファイルを置いた状態で、リポジトリに対して小さなタスクを 2 つ実行します。たとえばテストスイートの実行と、小さな変更などです。
 
-Report what you saw: did the agent use your commands and follow your conventions? Then name **one thing you'd change** about the file based on watching it get used.
+見たことを報告してください。エージェントはあなたのコマンドを使い、あなたの書いた慣習に従ったか。そのうえで、使われる様子を見て**ファイルについて変えたいこと**を 1 つ挙げてください。
 
-## Deliverables
+## 提出物
 
-In `week4/`: your `AGENTS.md` or `CLAUDE.md`, a completed `writeup.md`, and a link to your fork.
+`week4/` に: `AGENTS.md` か `CLAUDE.md`、記入済みの `writeup.md`、そしてフォークへのリンク。
 
-## Evaluation Rubric (100 pts total)
+## 評価基準 (合計 100 点)
 
-| Part | Points | What earns full credit |
+| Part | 点数 | 満点の条件 |
 |---|---|---|
-| I. Exploration | 20 | Accurate account of build/test/lint commands, structure, and conventions |
-| II. The file | 55 | All five areas covered, specific to the repo, exact commands, concise |
-| III. Trying it | 25 | Two tasks run and reported honestly, plus one grounded improvement |
+| I. 調査 | 20 | ビルド/テスト/lint のコマンド、構造、慣習が正確に説明されている |
+| II. ファイル | 55 | 5 つの領域すべてを扱い、リポジトリに固有で、コマンドが正確で、簡潔 |
+| III. 試用 | 25 | 2 つのタスクを実行して正直に報告し、根拠のある改善点を 1 つ挙げている |
 
-## SUBMISSION INSTRUCTIONS
+## 提出方法
 
-1. Make sure you have all changes pushed to your remote repository for grading.
-2. **Make sure you've added `mihail911`, `isaackann`, and `vdaita` as collaborators on your assignment repository.**
-3. Submit via Gradescope.
+1. 採点のため、すべての変更をリモートリポジトリに push してください。
+2. **課題リポジトリのコラボレーターに `mihail911`、`isaackann`、`vdaita` を追加したことを確認してください。**
+3. Gradescope から提出します。
